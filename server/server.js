@@ -5,6 +5,7 @@ const morgan = require('morgan');
 const path = require('path');
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
+const { createOriginValidator } = require('./config/cors');
 
 // Import all routes
 const authRoutes = require('./routes/authRoutes');
@@ -28,22 +29,17 @@ const app = express();
 connectDB();
 
 // Middleware
-// CLIENT_URL may contain a trailing slash (for example from a copied Vercel URL)
-// or a comma-separated list. Browsers send Origin without a trailing slash, so
-// strip it before comparing or CORS blocks every response in the browser.
-const normalizeOrigin = (value) => String(value || '').trim().replace(/\/+$/, '');
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map(normalizeOrigin)
-  .filter(Boolean);
+// Allowed origins are listed in ./config/cors.js. They include localhost, both
+// production Vercel URLs, the origins in CLIENT_URL (comma-separated, trailing
+// slash stripped), and preview deployments of this Vercel project.
+const isAllowedOrigin = createOriginValidator();
 
 app.use(
   cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      return callback(null, allowedOrigins.includes(normalizeOrigin(origin)));
-    },
+    origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   })
 );
 app.use(express.json({ limit: '10mb' }));
