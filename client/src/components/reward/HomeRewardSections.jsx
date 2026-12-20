@@ -16,6 +16,7 @@ import {
 import loyaltyService from '../../services/loyaltyService';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
+import getImageUrl from '../../utils/imageUrl';
 
 const money = (v) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
 
@@ -187,9 +188,9 @@ export const DealOfTheDaySection = () => {
               className="group card overflow-hidden flex flex-col hover:-translate-y-1 transition-all duration-300"
             >
               <div className="relative h-44 overflow-hidden bg-[#5A1A19]">
-                {dish?.image ? (
+                {getImageUrl(dish?.image) ? (
                   <img
-                    src={dish.image}
+                    src={getImageUrl(dish.image)}
                     alt={dish.name}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -339,9 +340,9 @@ export const RecommendedForYouSection = () => {
               className="block w-full text-left"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-cream-deep">
-                {dish.image ? (
+                {getImageUrl(dish.image) ? (
                   <img
-                    src={dish.image}
+                    src={getImageUrl(dish.image)}
                     alt={dish.name}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

@@ -19,6 +19,7 @@ import Toast from '../../components/common/Toast';
 import Modal from '../../components/common/Modal';
 import Input from '../../components/common/Input';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import getImageUrl from '../../utils/imageUrl';
 
 const money = (v) => `₹${Number(v || 0).toLocaleString('en-IN')}`;
 const formatDate = (v) =>
@@ -218,9 +219,9 @@ const ManageDealsPage = () => {
                 >
                   <div className="flex">
                     <div className="w-32 h-32 bg-slate-100 shrink-0">
-                      {deal.dish?.image ? (
+                      {getImageUrl(deal.dish?.image) ? (
                         <img
-                          src={deal.dish.image}
+                          src={getImageUrl(deal.dish.image)}
                           alt={deal.dish.name}
                           className="w-full h-full object-cover"
                         />

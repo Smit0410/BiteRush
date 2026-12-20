@@ -18,6 +18,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
 import EmptyState from '../../components/common/EmptyState';
+import getImageUrl from '../../utils/imageUrl';
 
 const ManageMenuPage = () => {
   const navigate = useNavigate();
@@ -211,8 +212,8 @@ const ManageMenuPage = () => {
                     <div className="flex items-center gap-4">
                       {/* Image Thumbnail */}
                       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-100 overflow-hidden flex-shrink-0 border border-slate-200">
-                        {dish.image ? (
-                          <img src={dish.image} alt={dish.name} className="w-full h-full object-cover" />
+                        {getImageUrl(dish.image) ? (
+                          <img src={getImageUrl(dish.image)} alt={dish.name} className="w-full h-full object-cover" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[#4B1416] font-bold text-xl">
                             🍲

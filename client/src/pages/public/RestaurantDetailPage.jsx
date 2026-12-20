@@ -11,6 +11,7 @@ import DishCard from '../../components/dish/DishCard';
 import Badge from '../../components/common/Badge';
 import Toast from '../../components/common/Toast';
 import EmptyState from '../../components/common/EmptyState';
+import getImageUrl from '../../utils/imageUrl';
 
 const RestaurantDetailPage = () => {
   const { id } = useParams();
@@ -113,6 +114,8 @@ const RestaurantDetailPage = () => {
   };
 
   const isCurrentCartFromThisRestaurant = cartRestaurant?._id === id;
+  const coverImageUrl = getImageUrl(restaurant?.coverImage);
+  const logoUrl = getImageUrl(restaurant?.logo);
   const cartItemCount = items.reduce((acc, item) => acc + (item.quantity || item.qty || 1), 0);
 
   if (loading) {
@@ -144,9 +147,9 @@ const RestaurantDetailPage = () => {
 
       {/* Cover Image Header */}
       <div className="relative h-72 sm:h-80 md:h-96 w-full bg-slate-900 overflow-hidden">
-        {restaurant.coverImage ? (
+        {coverImageUrl ? (
           <img
-            src={restaurant.coverImage}
+            src={coverImageUrl}
             alt={restaurant.name}
             className="w-full h-full object-cover opacity-60"
           />
@@ -181,9 +184,9 @@ const RestaurantDetailPage = () => {
         {/* Restaurant Header Info Overlay */}
         <div className="absolute bottom-4 left-4 right-4 max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-end gap-4 text-white">
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white p-1 shadow-2xl flex-shrink-0 overflow-hidden border-2 border-white/20">
-            {restaurant.logo ? (
+            {logoUrl ? (
               <img
-                src={restaurant.logo}
+                src={logoUrl}
                 alt={restaurant.name}
                 className="w-full h-full object-cover rounded-xl"
               />

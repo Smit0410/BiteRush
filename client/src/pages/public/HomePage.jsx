@@ -17,6 +17,7 @@ import SearchBar from '../../components/common/SearchBar';
 import RestaurantCard from '../../components/restaurant/RestaurantCard';
 import Toast from '../../components/common/Toast';
 import EmptyState from '../../components/common/EmptyState';
+import getImageUrl from '../../utils/imageUrl';
 import {
   RewardsSummaryStrip,
   DealOfTheDaySection,
@@ -207,7 +208,7 @@ const HomePage = () => {
             <div className="absolute -inset-4 rounded-t-[9rem] border border-gold/35" />
             <div className="absolute -inset-8 rounded-t-[10rem] border border-gold/15" />
             <img
-              src="/uploads/demo/gujarati-g1.jpg"
+              src={getImageUrl('/uploads/demo/gujarati-g1.jpg')}
               alt="Traditional Gujarati thali"
               className="arch-frame relative w-full max-w-[380px] h-[420px] object-cover ring-1 ring-gold/40 shadow-2xl"
             />

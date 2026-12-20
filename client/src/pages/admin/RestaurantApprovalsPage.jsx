@@ -14,6 +14,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
 import EmptyState from '../../components/common/EmptyState';
+import getImageUrl from '../../utils/imageUrl';
 
 const RestaurantApprovalsPage = () => {
   const [pendingRestaurants, setPendingRestaurants] = useState([]);
@@ -109,8 +110,8 @@ const RestaurantApprovalsPage = () => {
               >
                 <div className="flex items-start gap-4">
                   <div className="w-16 h-16 rounded-2xl bg-orange-100 text-[#B4691F] flex items-center justify-center font-bold text-2xl flex-shrink-0">
-                    {res.logo ? (
-                      <img src={res.logo} alt="" className="w-full h-full object-cover rounded-2xl" />
+                    {getImageUrl(res.logo) ? (
+                      <img src={getImageUrl(res.logo)} alt="" className="w-full h-full object-cover rounded-2xl" />
                     ) : (
                       <Store className="w-8 h-8" />
                     )}

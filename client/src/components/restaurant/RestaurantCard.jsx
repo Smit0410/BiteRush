@@ -4,6 +4,7 @@ import { Heart, Clock, Bike, IndianRupee } from 'lucide-react';
 import StarRating from '../common/StarRating';
 import { useAuth } from '../../hooks/useAuth';
 import userService from '../../services/userService';
+import getImageUrl from '../../utils/imageUrl';
 
 const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
   const navigate = useNavigate();
@@ -51,6 +52,8 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
   };
 
   const isOpen = restaurant?.isActive ?? true;
+  const coverUrl = getImageUrl(restaurant?.coverImage);
+  const logoUrl = getImageUrl(restaurant?.logo);
 
   return (
     <div
@@ -59,9 +62,9 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
     >
       {/* Cover Image & Badges */}
       <div className="relative h-48 w-full bg-gradient-to-tr from-[#5A1A19] to-[#8E4E14] overflow-hidden">
-        {restaurant?.coverImage ? (
+        {coverUrl ? (
           <img
-            src={restaurant.coverImage}
+            src={coverUrl}
             alt={restaurant.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
@@ -105,8 +108,8 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
 
         {/* Logo circle overlay */}
         <div className="absolute -bottom-5 left-4 w-12 h-12 rounded-lg bg-cream-card border border-gold/50 shadow-md overflow-hidden flex items-center justify-center">
-          {restaurant?.logo ? (
-            <img src={restaurant.logo} alt="" className="w-full h-full object-cover" />
+          {logoUrl ? (
+            <img src={logoUrl} alt="" className="w-full h-full object-cover" />
           ) : (
             <span className="font-display text-[#8E4E14] text-base">
               {restaurant?.name?.charAt(0) || 'R'}

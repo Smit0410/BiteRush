@@ -5,6 +5,7 @@ import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
+import getImageUrl from '../../utils/imageUrl';
 
 const CUISINE_OPTIONS = [
   'Pizza',
@@ -96,8 +97,8 @@ const RestaurantProfile = () => {
             deliveryFee: String(r.deliveryFee ?? 30),
             isActive: r.isActive !== false,
           });
-          setLogoPreview(r.logo || '');
-          setCoverPreview(r.coverImage || '');
+          setLogoPreview(getImageUrl(r.logo) || '');
+          setCoverPreview(getImageUrl(r.coverImage) || '');
         }
       } catch (err) {
         setToast({ message: err?.message || 'Failed to fetch restaurant profile', type: 'error' });
@@ -225,8 +226,8 @@ const RestaurantProfile = () => {
       }
 
       setRestaurant(saved);
-      setLogoPreview(saved?.logo || logoPreview);
-      setCoverPreview(saved?.coverImage || coverPreview);
+      setLogoPreview(getImageUrl(saved?.logo) || logoPreview);
+      setCoverPreview(getImageUrl(saved?.coverImage) || coverPreview);
 
       setToast({
         message: restaurant?._id

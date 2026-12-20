@@ -1,6 +1,7 @@
 import { Clock, MapPin, Package, User } from 'lucide-react';
 import StatusBadge from '../common/StatusBadge';
 import { useAuth } from '../../hooks/useAuth';
+import getImageUrl from '../../utils/imageUrl';
 
 const DonationCard = ({ donation, onClaimClick }) => {
   const { user } = useAuth();
@@ -27,13 +28,14 @@ const DonationCard = ({ donation, onClaimClick }) => {
   };
 
   const canClaim = status === 'available' && user && !isOwner;
+  const imageUrl = getImageUrl(donation?.image);
 
   return (
     <div className="card overflow-hidden border border-gray-100 flex flex-col justify-between hover:shadow-lg transition-all">
       {/* Food Image with status overlay */}
       <div className="relative h-44 w-full bg-gradient-to-tr from-secondary/80 to-amber-600 overflow-hidden">
-        {donation?.image ? (
-          <img src={donation.image} alt={foodName} className="w-full h-full object-cover" />
+        {imageUrl ? (
+          <img src={imageUrl} alt={foodName} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center text-white/90 p-4 text-center">
             <Package className="w-10 h-10 mb-2 opacity-80" />

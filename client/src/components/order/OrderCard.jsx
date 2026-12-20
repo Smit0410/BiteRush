@@ -5,6 +5,7 @@ import StatusBadge from '../common/StatusBadge';
 import ConfirmDialog from '../common/ConfirmDialog';
 import orderService from '../../services/orderService';
 import { useToast } from '../common/Toast';
+import getImageUrl from '../../utils/imageUrl';
 
 const OrderCard = ({ order, onOrderUpdated }) => {
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ const OrderCard = ({ order, onOrderUpdated }) => {
   const orderId = order?._id;
   const orderNumber = order?.orderNumber || (orderId ? `#${orderId.slice(-6).toUpperCase()}` : '#000000');
   const restaurant = order?.restaurant || {};
+  const logoUrl = getImageUrl(restaurant?.logo);
   const items = order?.items || [];
   const status = order?.status || 'pending';
   const total = order?.totalAmount || order?.total || 0;
@@ -71,8 +73,8 @@ const OrderCard = ({ order, onOrderUpdated }) => {
       <div className="py-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-12 h-12 rounded-xl bg-gray-100 shrink-0 overflow-hidden flex items-center justify-center border border-gray-100">
-            {restaurant?.logo ? (
-              <img src={restaurant.logo} alt={restaurant.name} className="w-full h-full object-cover" />
+            {logoUrl ? (
+              <img src={logoUrl} alt={restaurant.name} className="w-full h-full object-cover" />
             ) : (
               <Store className="w-6 h-6 text-gray-400" />
             )}

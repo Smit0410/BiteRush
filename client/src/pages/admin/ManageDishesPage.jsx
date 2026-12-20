@@ -15,6 +15,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
 import EmptyState from '../../components/common/EmptyState';
+import getImageUrl from '../../utils/imageUrl';
 
 const ManageDishesPage = () => {
   const [dishes, setDishes] = useState([]);
@@ -190,8 +191,8 @@ const ManageDishesPage = () => {
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden flex items-center justify-center border border-slate-200 flex-shrink-0">
-                              {dish.image ? (
-                                <img src={dish.image} alt="" className="w-full h-full object-cover" />
+                              {getImageUrl(dish.image) ? (
+                                <img src={getImageUrl(dish.image)} alt="" className="w-full h-full object-cover" />
                               ) : (
                                 '🍲'
                               )}

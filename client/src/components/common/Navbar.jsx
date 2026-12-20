@@ -4,6 +4,7 @@ import { Menu, X, ShoppingCart, Bell, User, ChevronDown, LogOut, LayoutDashboard
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
 import SearchBar from './SearchBar';
+import getImageUrl from '../../utils/imageUrl';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -13,6 +14,7 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const avatarUrl = getImageUrl(user?.avatar);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -141,8 +143,8 @@ const Navbar = () => {
                   className="flex items-center gap-2 p-1.5 pl-2.5 rounded-full border border-[#E4CFA6] hover:border-gold transition-colors bg-cream-card"
                 >
                   <div className="w-8 h-8 rounded-full bg-primary text-[#F7E7C8] font-bold flex items-center justify-center text-sm">
-                    {user.avatar ? (
-                      <img src={user.avatar} alt={user.name} className="w-full h-full rounded-full object-cover" />
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt={user.name} className="w-full h-full rounded-full object-cover" />
                     ) : (
                       user.name?.charAt(0).toUpperCase() || 'U'
                     )}

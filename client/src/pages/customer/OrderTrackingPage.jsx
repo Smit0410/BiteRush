@@ -17,6 +17,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
 import EmptyState from '../../components/common/EmptyState';
+import getImageUrl from '../../utils/imageUrl';
 
 const STATUS_MESSAGES = {
   pending: {
@@ -149,6 +150,7 @@ const OrderTrackingPage = () => {
 
   const isCancellable = ['pending', 'confirmed'].includes(order.status);
   const partnerUser = order.deliveryPartner?.user || order.deliveryPartner;
+  const restaurantLogoUrl = getImageUrl(order.restaurant?.logo);
 
   return (
     <div className="min-h-screen bg-[#FBF5E9] py-8 px-4 sm:px-6 lg:px-8">
@@ -267,8 +269,8 @@ const OrderTrackingPage = () => {
             <div className="flex items-center justify-between pt-2">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-amber-100 text-[#4B1416] flex items-center justify-center font-bold text-lg overflow-hidden">
-                  {order.restaurant?.logo ? (
-                    <img src={order.restaurant.logo} alt="" className="w-full h-full object-cover" />
+                  {restaurantLogoUrl ? (
+                    <img src={restaurantLogoUrl} alt="" className="w-full h-full object-cover" />
                   ) : (
                     order.restaurant?.name?.charAt(0) || 'R'
                   )}

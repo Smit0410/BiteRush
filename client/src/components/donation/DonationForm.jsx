@@ -5,6 +5,7 @@ import donationService from '../../services/donationService';
 import { useToast } from '../common/Toast';
 import Button from '../common/Button';
 import Input from '../common/Input';
+import getImageUrl from '../../utils/imageUrl';
 
 const DonationForm = ({ onSuccess }) => {
   const { user } = useAuth();
@@ -313,7 +314,7 @@ const DonationForm = ({ onSuccess }) => {
         <label className="block text-sm font-medium text-gray-700">Food Image (Optional)</label>
         {imagePreview ? (
           <div className="relative w-40 h-32 rounded-xl overflow-hidden border border-gray-200">
-            <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+            <img src={getImageUrl(imagePreview)} alt="Preview" className="w-full h-full object-cover" />
             <button
               type="button"
               onClick={removeImage}

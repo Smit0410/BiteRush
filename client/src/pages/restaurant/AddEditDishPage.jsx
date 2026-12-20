@@ -7,6 +7,7 @@ import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
+import getImageUrl from '../../utils/imageUrl';
 
 // Values must match the Dish schema enum: mild | medium | spicy
 const SPICE_LEVELS = [
@@ -67,7 +68,7 @@ const AddEditDishPage = () => {
               isAvailable: dish.isAvailable !== false,
               isPopular: dish.isPopular === true,
             });
-            setImagePreview(dish.image || '');
+            setImagePreview(getImageUrl(dish.image) || '');
           }
         } else if (catList.length > 0) {
           setFormData((prev) => ({ ...prev, category: catList[0]._id }));

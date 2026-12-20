@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Minus, Flame, IndianRupee } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
+import getImageUrl from '../../utils/imageUrl';
 
 const DishCard = ({ dish, onConflict }) => {
   const { cart, addToCart, updateQty, removeFromCart } = useCart();
@@ -60,6 +61,7 @@ const DishCard = ({ dish, onConflict }) => {
 
   const spiceLevel = dish?.spiceLevel || 'medium';
   const spiceCount = spiceLevel === 'spicy' ? 3 : spiceLevel === 'medium' ? 2 : 1;
+  const imageUrl = getImageUrl(dish?.image);
 
   return (
     <div className="card p-4 border-[#E4CFA6] flex gap-4 items-center justify-between hover:shadow-lg transition-all duration-300">
@@ -122,8 +124,8 @@ const DishCard = ({ dish, onConflict }) => {
       {/* Right side: Image and Add/Qty Button */}
       <div className="relative shrink-0 flex flex-col items-center">
         <div className="w-28 h-28 rounded-xl bg-cream-deep overflow-hidden ring-1 ring-gold/40 shadow-sm">
-          {dish?.image ? (
-            <img src={dish.image} alt={dish.name} className="w-full h-full object-cover" />
+          {imageUrl ? (
+            <img src={imageUrl} alt={dish.name} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-xs font-bold text-ink-soft/70 p-2 text-center">
               {dish?.name || 'Dish'}

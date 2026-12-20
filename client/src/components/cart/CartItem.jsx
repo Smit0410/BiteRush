@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Minus, Trash2, IndianRupee } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
+import getImageUrl from '../../utils/imageUrl';
 
 const CartItem = ({ item }) => {
   const { updateQty, removeFromCart } = useCart();
@@ -10,6 +11,7 @@ const CartItem = ({ item }) => {
   const price = item.price || 0;
   const qty = item.qty || 1;
   const lineTotal = price * qty;
+  const imageUrl = getImageUrl(item?.image);
 
   const handleIncrement = async () => {
     if (loading) return;
@@ -56,8 +58,8 @@ const CartItem = ({ item }) => {
       {/* Item info */}
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <div className="w-14 h-14 rounded-xl bg-gray-100 shrink-0 overflow-hidden flex items-center justify-center">
-          {item.image ? (
-            <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+          {imageUrl ? (
+            <img src={imageUrl} alt={item.name} className="w-full h-full object-cover" />
           ) : (
             <span className="text-xs font-bold text-gray-400">Food</span>
           )}
