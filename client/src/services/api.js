@@ -1,7 +1,20 @@
 import axios from 'axios';
 
+const DEFAULT_API_URL = 'http://localhost:5000/api';
+
+// Accept VITE_API_URL with or without the /api suffix (and without duplicate
+// /api segments), so every request goes to <backend>/api/<path>.
+export const normalizeApiBaseUrl = (rawUrl) => {
+  const value = String(rawUrl || '').trim();
+  if (!value) return DEFAULT_API_URL;
+
+  const withoutTrailingSlash = value.replace(/\/+$/, '');
+  const withoutApiSuffix = withoutTrailingSlash.replace(/(?:\/api)+$/i, '');
+  return `${withoutApiSuffix}/api`;
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: normalizeApiBaseUrl(import.meta.env.VITE_API_URL),
   timeout: 15000,
 });
 

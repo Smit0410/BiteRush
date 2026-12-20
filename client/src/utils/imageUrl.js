@@ -12,7 +12,7 @@ const stripTrailingSlashes = (value) => value.replace(/\/+$/, '');
 export const getBackendBaseUrl = () => {
   const apiUrl = String(import.meta.env.VITE_API_URL || FALLBACK_API_URL).trim();
   const withoutTrailing = stripTrailingSlashes(apiUrl);
-  return stripTrailingSlashes(withoutTrailing.replace(/\/api$/i, ''));
+  return stripTrailingSlashes(withoutTrailing.replace(/(?:\/api)+$/i, ''));
 };
 
 /**
