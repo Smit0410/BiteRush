@@ -36,6 +36,10 @@ report/sample-data.json
 server/uploads/*
 !server/uploads/.gitkeep
 
+# Keep demo images in Git
+!server/uploads/demo/
+!server/uploads/demo/**
+
 # Logs
 *.log
 npm-debug.log*
