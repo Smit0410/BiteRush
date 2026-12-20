@@ -41,4 +41,7 @@ export const getImageUrl = (path) => {
   return baseUrl ? `${baseUrl}/${normalizedPath}` : `/${normalizedPath}`;
 };
 
+// Existing demo photo used only when a restaurant has no cover image or the image fails to load.
+export const DEFAULT_RESTAURANT_COVER = '/uploads/demo/streetfood-1.jpg';
+
 export default getImageUrl;

@@ -11,7 +11,7 @@ import DishCard from '../../components/dish/DishCard';
 import Badge from '../../components/common/Badge';
 import Toast from '../../components/common/Toast';
 import EmptyState from '../../components/common/EmptyState';
-import getImageUrl from '../../utils/imageUrl';
+import getImageUrl, { DEFAULT_RESTAURANT_COVER } from '../../utils/imageUrl';
 
 const RestaurantDetailPage = () => {
   const { id } = useParams();
@@ -25,6 +25,7 @@ const RestaurantDetailPage = () => {
   const [isFavourite, setIsFavourite] = useState(false);
   const [loading, setLoading] = useState(true);
   const [favLoading, setFavLoading] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -114,7 +115,8 @@ const RestaurantDetailPage = () => {
   };
 
   const isCurrentCartFromThisRestaurant = cartRestaurant?._id === id;
-  const coverImageUrl = getImageUrl(restaurant?.coverImage);
+  const fallbackCoverUrl = getImageUrl(DEFAULT_RESTAURANT_COVER);
+  const coverImageUrl = getImageUrl(restaurant?.coverImage) || fallbackCoverUrl;
   const logoUrl = getImageUrl(restaurant?.logo);
   const cartItemCount = items.reduce((acc, item) => acc + (item.quantity || item.qty || 1), 0);
 
@@ -151,6 +153,9 @@ const RestaurantDetailPage = () => {
           <img
             src={coverImageUrl}
             alt={restaurant.name}
+            onError={(e) => {
+              if (e.currentTarget.src !== fallbackCoverUrl) e.currentTarget.src = fallbackCoverUrl;
+            }}
             className="w-full h-full object-cover opacity-60"
           />
         ) : (
@@ -184,10 +189,11 @@ const RestaurantDetailPage = () => {
         {/* Restaurant Header Info Overlay */}
         <div className="absolute bottom-4 left-4 right-4 max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-end gap-4 text-white">
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white p-1 shadow-2xl flex-shrink-0 overflow-hidden border-2 border-white/20">
-            {logoUrl ? (
+            {logoUrl && !logoFailed ? (
               <img
                 src={logoUrl}
                 alt={restaurant.name}
+                onError={() => setLogoFailed(true)}
                 className="w-full h-full object-cover rounded-xl"
               />
             ) : (

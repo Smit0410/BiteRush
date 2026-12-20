@@ -4,13 +4,14 @@ import { Heart, Clock, Bike, IndianRupee } from 'lucide-react';
 import StarRating from '../common/StarRating';
 import { useAuth } from '../../hooks/useAuth';
 import userService from '../../services/userService';
-import getImageUrl from '../../utils/imageUrl';
+import getImageUrl, { DEFAULT_RESTAURANT_COVER } from '../../utils/imageUrl';
 
 const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [favourited, setFavourited] = useState(isFav);
   const [favLoading, setFavLoading] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   const id = restaurant?._id || restaurant?.id;
   const cuisines = Array.isArray(restaurant?.cuisineType)
@@ -52,7 +53,8 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
   };
 
   const isOpen = restaurant?.isActive ?? true;
-  const coverUrl = getImageUrl(restaurant?.coverImage);
+  const fallbackCoverUrl = getImageUrl(DEFAULT_RESTAURANT_COVER);
+  const coverUrl = getImageUrl(restaurant?.coverImage) || fallbackCoverUrl;
   const logoUrl = getImageUrl(restaurant?.logo);
 
   return (
@@ -66,6 +68,9 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
           <img
             src={coverUrl}
             alt={restaurant.name}
+            onError={(e) => {
+              if (e.currentTarget.src !== fallbackCoverUrl) e.currentTarget.src = fallbackCoverUrl;
+            }}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
@@ -108,8 +113,13 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
 
         {/* Logo circle overlay */}
         <div className="absolute -bottom-5 left-4 w-12 h-12 rounded-lg bg-cream-card border border-gold/50 shadow-md overflow-hidden flex items-center justify-center">
-          {logoUrl ? (
-            <img src={logoUrl} alt="" className="w-full h-full object-cover" />
+          {logoUrl && !logoFailed ? (
+            <img
+              src={logoUrl}
+              alt=""
+              onError={() => setLogoFailed(true)}
+              className="w-full h-full object-cover"
+            />
           ) : (
             <span className="font-display text-[#8E4E14] text-base">
               {restaurant?.name?.charAt(0) || 'R'}
