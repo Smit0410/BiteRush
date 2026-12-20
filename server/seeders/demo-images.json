@@ -1,0 +1,143 @@
+{
+  "beverage": [
+    "/uploads/demo/beverage-1.jpg",
+    "/uploads/demo/beverage-2.jpg",
+    "/uploads/demo/beverage-3.jpg",
+    "/uploads/demo/beverage-4.jpg",
+    "/uploads/demo/beverage-5.jpg"
+  ],
+  "biryani": [
+    "/uploads/demo/biryani-1.jpg",
+    "/uploads/demo/biryani-2.jpg",
+    "/uploads/demo/biryani-3.jpg",
+    "/uploads/demo/biryani-4.jpg",
+    "/uploads/demo/biryani-x1.jpg",
+    "/uploads/demo/biryani-x2.jpg",
+    "/uploads/demo/biryani-x3.jpg",
+    "/uploads/demo/biryani-x4.jpg",
+    "/uploads/demo/biryani-x5.jpg",
+    "/uploads/demo/biryani-x6.jpg",
+    "/uploads/demo/rice-x1.jpg",
+    "/uploads/demo/rice-x2.jpg",
+    "/uploads/demo/rice-x3.jpg",
+    "/uploads/demo/rice-x4.jpg"
+  ],
+  "breakfast": [
+    "/uploads/demo/breakfast-1.jpg",
+    "/uploads/demo/breakfast-2.jpg",
+    "/uploads/demo/breakfast-g1.jpg"
+  ],
+  "burger": [
+    "/uploads/demo/burger-1.jpg",
+    "/uploads/demo/burger-2.jpg",
+    "/uploads/demo/burger-3.jpg",
+    "/uploads/demo/burger-4.jpg",
+    "/uploads/demo/burger-x1.jpg",
+    "/uploads/demo/burger-x2.jpg",
+    "/uploads/demo/burger-x3.jpg",
+    "/uploads/demo/burger-x4.jpg",
+    "/uploads/demo/burger-x5.jpg",
+    "/uploads/demo/burger-x6.jpg"
+  ],
+  "chinese": [
+    "/uploads/demo/chinese-1.jpg",
+    "/uploads/demo/chinese-2.jpg",
+    "/uploads/demo/chinese-3.jpg",
+    "/uploads/demo/chinese-4.jpg",
+    "/uploads/demo/chinese-g1.jpg"
+  ],
+  "dessert": [
+    "/uploads/demo/dessert-1.jpg",
+    "/uploads/demo/dessert-2.jpg",
+    "/uploads/demo/dessert-3.jpg",
+    "/uploads/demo/dessert-4.jpg",
+    "/uploads/demo/dessert-5.jpg",
+    "/uploads/demo/dessert-x1.jpg",
+    "/uploads/demo/dessert-x2.jpg",
+    "/uploads/demo/dessert-x3.jpg",
+    "/uploads/demo/dessert-x4.jpg",
+    "/uploads/demo/dessert-x5.jpg",
+    "/uploads/demo/dessert-x6.jpg"
+  ],
+  "gujarati": [
+    "/uploads/demo/gujarati-1.jpg",
+    "/uploads/demo/gujarati-2.jpg",
+    "/uploads/demo/gujarati-3.jpg",
+    "/uploads/demo/gujarati-4.jpg",
+    "/uploads/demo/gujarati-g1.jpg"
+  ],
+  "momo": [
+    "/uploads/demo/momo-1.jpg",
+    "/uploads/demo/momo-2.jpg",
+    "/uploads/demo/momo-g1.jpg"
+  ],
+  "pasta": [
+    "/uploads/demo/pasta-1.jpg",
+    "/uploads/demo/pasta-2.jpg",
+    "/uploads/demo/pasta-g1.jpg"
+  ],
+  "pizza": [
+    "/uploads/demo/pizza-1.jpg",
+    "/uploads/demo/pizza-2.jpg",
+    "/uploads/demo/pizza-3.jpg",
+    "/uploads/demo/pizza-4.jpg",
+    "/uploads/demo/pizza-5.jpg",
+    "/uploads/demo/pizza-6.jpg",
+    "/uploads/demo/pizza-x1.jpg",
+    "/uploads/demo/pizza-x2.jpg",
+    "/uploads/demo/pizza-x3.jpg",
+    "/uploads/demo/pizza-x4.jpg",
+    "/uploads/demo/pizza-x5.jpg",
+    "/uploads/demo/pizza-x6.jpg"
+  ],
+  "punjabi": [
+    "/uploads/demo/punjabi-1.jpg",
+    "/uploads/demo/punjabi-2.jpg",
+    "/uploads/demo/punjabi-3.jpg",
+    "/uploads/demo/punjabi-4.jpg",
+    "/uploads/demo/punjabi-x1.jpg",
+    "/uploads/demo/punjabi-x2.jpg",
+    "/uploads/demo/punjabi-x3.jpg",
+    "/uploads/demo/punjabi-x4.jpg",
+    "/uploads/demo/punjabi-x5.jpg"
+  ],
+  "roll": [
+    "/uploads/demo/roll-1.jpg",
+    "/uploads/demo/roll-2.jpg",
+    "/uploads/demo/roll-g1.jpg"
+  ],
+  "salad": [
+    "/uploads/demo/salad-1.jpg",
+    "/uploads/demo/salad-2.jpg",
+    "/uploads/demo/salad-3.jpg",
+    "/uploads/demo/salad-g1.jpg"
+  ],
+  "sandwich": [
+    "/uploads/demo/sandwich-1.jpg",
+    "/uploads/demo/sandwich-2.jpg",
+    "/uploads/demo/sandwich-3.jpg",
+    "/uploads/demo/sandwich-g1.jpg"
+  ],
+  "southindian": [
+    "/uploads/demo/southindian-1.jpg",
+    "/uploads/demo/southindian-2.jpg",
+    "/uploads/demo/southindian-3.jpg",
+    "/uploads/demo/southindian-x1.jpg",
+    "/uploads/demo/southindian-x2.jpg",
+    "/uploads/demo/southindian-x3.jpg",
+    "/uploads/demo/southindian-x4.jpg",
+    "/uploads/demo/southindian-x5.jpg",
+    "/uploads/demo/southindian2-x1.jpg",
+    "/uploads/demo/southindian2-x2.jpg",
+    "/uploads/demo/southindian2-x3.jpg",
+    "/uploads/demo/southindian2-x4.jpg"
+  ],
+  "streetfood": [
+    "/uploads/demo/streetfood-1.jpg",
+    "/uploads/demo/streetfood-2.jpg",
+    "/uploads/demo/streetfood-x1.jpg",
+    "/uploads/demo/streetfood-x2.jpg",
+    "/uploads/demo/streetfood-x3.jpg",
+    "/uploads/demo/streetfood-x4.jpg"
+  ]
+}

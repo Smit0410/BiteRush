@@ -1,0 +1,485 @@
+1	SHREYARTH UNIVERSITY
+1	Ahmedabad, Gujarat
+1	A PROJECT REPORT ON
+1	“BiteRush – A Multi-Vendor Food Ordering,
+1	Delivery and Donation Platform”
+1	Submitted in partial fulfilment of the requirements for the award of the degree of
+1	INTEGRATED MASTER OF SCIENCE
+1	(COMPUTER APPLICATIONS & INFORMATION TECHNOLOGY)
+1	SEMESTER – V
+1	ACADEMIC YEAR 2026 – 2027
+1	SUBMITTED BY
+1	PATEL SMITKUMAR CHETANBHAI
+1	Enrolment No.: 2402106040
+1	PANCHAL DHRUV ALKESHBHAI
+1	Enrolment No.: 2402106031
+1	BHATT PRIYANSHU KAPILBHAI
+1	Enrolment No.: 2402106003
+1	SONI HENIL VIPULBHAI
+1	Enrolment No.: 2402106052
+1	UNDER THE GUIDANCE OF
+1	Prof. ____________________
+1	DEPARTMENT OF COMPUTER APPLICATIONS & INFORMATION TECHNOLOGY
+1	SHREYARTH UNIVERSITY, AHMEDABAD
+1	DECEMBER – 2026
+2	CERTIFICATE
+2	____________________
+2	Project Guide
+2	____________________
+2	Head of Department
+2	____________________
+2	University Examiner
+2	____________________
+3	ACKNOWLEDGEMENT
+3	Patel Smitkumar · Panchal Dhruv
+3	Bhatt Priyanshu · Soni Henil
+3	Semester V, IMSc (CA & IT)
+4	TABLE OF CONTENTS
+4	ABSTRACT 1
+4	1.  INTRODUCTION 2
+4	1.1  Overview of Online Food Ordering 2
+4	1.2  Objectives of the Project 2
+4	1.3  Scope of the System 3
+4	1.4  Team Members and Their Roles 3
+4	2.  SYSTEM ANALYSIS 4
+4	2.1  Study of the Existing System 4
+4	2.2  The Proposed System 4
+4	2.3  Feasibility Study 5
+4	2.4  Software Requirement Specification 5
+4	2.5  Schedule of Activities 6
+4	3.  SYSTEM DESIGN 7
+4	3.1  System Architecture 7
+4	3.2  Module Description 8
+4	3.3  Data Flow Diagrams 8
+4	3.4  Use Case Diagram 9
+4	3.5  Entity Relationship Diagram 10
+4	3.6  Database Design 10
+4	3.7  User Interface Design 12
+4	3.8  Security Design 12
+4	4.  IMPLEMENTATION 13
+4	4.1  Technology Stack 13
+4	4.2  REST API Design 13
+4	4.3  Authentication and Authorisation 14
+4	4.4  Order Lifecycle Management 14
+4	4.5  Demonstration Data and Images 15
+4	4.6  Interface Implementation 15
+4	5.  TESTING 16
+4	5.1  Testing Strategy 16
+4	5.2  Test Cases and Results 16
+4	5.3  Defects and Observations 17
+4	6.  CONCLUSION AND FUTURE SCOPE 18
+4	6.1  Conclusion 18
+4	6.2  Limitations of the System 18
+4	6.3  Future Scope 18
+4	BIBLIOGRAPHY 19
+5	TABLE INDEX
+5	Table 1.1  Team members and their roles 3
+5	Table 2.1  Functional requirements of BiteRush 5
+5	Table 2.2  Hardware and software requirements 6
+5	Table 2.3  Schedule of project activities 6
+5	Table 3.1  Module description of the system 8
+5	Table 3.2  users collection 11
+5	Table 3.3  restaurants collection 11
+5	Table 3.4  dishes collection 11
+5	Table 3.5  orders collection 11
+5	Table 4.1  Technology stack of BiteRush 13
+5	Table 4.2  Representative REST API endpoints 13
+5	Table 4.3  Order status workflow 14
+5	Table 5.1  Test cases and results 16
+6	FIGURE INDEX
+6	Figure 3.1  Three-tier architecture of BiteRush 7
+6	Figure 3.2  Data flow diagram – level 0 8
+6	Figure 3.3  Data flow diagram – level 1 8
+6	Figure 3.4  Data flow diagram – level 2 (place order) 9
+6	Figure 3.5  Use case diagram 9
+6	Figure 3.6  Entity relationship diagram 10
+6	Figure 4.1  Home page of BiteRush 15
+7	ABSTRACT
+8	1.  INTRODUCTION
+8	1.1  Overview of Online Food Ordering
+8	1.2  Objectives of the Project
+8	▪  To provide a complete customer journey — discovery, search, cart, coupon, checkout, tracking and review.
+9	▪  To build owner and administrator portals that expose only the operations those roles need.
+9	▪  To model the order lifecycle as an explicit state machine that can never move backwards.
+9	▪  To present the catalogue in a traditional Indian identity and fill it with realistic demonstration data.
+9	1.3  Scope of the System
+9	1.4  Team Members and Their Roles
+9	Table 1.1: Team members and their roles
+9	Name
+9	Enrolment No.
+9	Responsibility
+9	Patel Smitkumar Chetanbhai
+9	2402106040
+9	Backend architecture, schema, authentication, seeders, integration tests
+9	Panchal Dhruv Alkeshbhai
+9	2402106031
+9	Customer portal — storefront, search, cart, checkout, tracking
+9	Bhatt Priyanshu Kapilbhai
+9	2402106003
+9	Owner and admin portals, order workflow, reports
+9	Soni Henil Vipulbhai
+9	2402106052
+9	Visual theme and photography, delivery portal, documentation
+10	2.  SYSTEM ANALYSIS
+10	2.1  Study of the Existing System
+10	▪  Paper and telephone orders are not searchable and cannot be audited.
+10	▪  Menus are static, so a finished dish still appears and a price change needs manual editing.
+10	▪  There is no visibility between “order placed” and “food delivered” other than a telephone call.
+10	▪  Aggregator platforms charge commission and control the visual identity of the storefront.
+10	▪  Surplus food at the end of the day is wasted, and ratings are often unverified.
+10	2.2  The Proposed System
+11	2.3  Feasibility Study
+11	2.3.1  Technical Feasibility
+11	2.3.2  Economic, Operational and Schedule Feasibility
+11	2.4  Software Requirement Specification
+11	2.4.1  Functional Requirements
+11	Table 2.1: Functional requirements of BiteRush
+11	ID
+11	Requirement
+11	Actor
+11	FR-01
+11	Register and log in as a customer, owner or delivery partner
+11	All
+11	FR-02
+11	Browse approved restaurants, filter by cuisine, and search dishes
+11	Customer
+11	FR-03
+11	Maintain a cart restricted to one restaurant, with quantity update
+11	Customer
+11	FR-04
+11	Apply a coupon with minimum order, maximum discount and expiry
+11	Customer
+11	FR-05
+11	Place an order against a saved address and track it until delivery
+11	Customer
+11	FR-06
+11	Rate and review a restaurant after delivery, once per order
+11	Customer
+11	FR-07
+11	Create and edit dishes, prices, photographs and availability
+11	Owner
+11	FR-08
+11	Approve or reject restaurants and partners, and block users
+11	Admin
+11	FR-09
+11	List surplus food for donation and let an organisation claim it
+11	Owner / NGO
+11	FR-10
+11	Record delivery status for an assigned order and view earnings
+11	Delivery
+12	2.4.2  Non-Functional Requirements
+12	2.4.3  Hardware and Software Requirements
+12	Table 2.2: Hardware and software requirements
+12	Component
+12	Requirement
+12	Processor and memory
+12	Intel Core i3 (eighth generation) or equivalent; 8 GB RAM
+12	Storage
+12	2 GB free disk space for source, dependencies and photographs
+12	Operating system
+12	Windows 10/11, Ubuntu 20.04+ or macOS 12+
+12	Runtime and database
+12	Node.js 18+, npm 9+, MongoDB 6.0+ on port 27017
+12	Browser and tools
+12	Chrome, Edge or Firefox; VS Code; Postman; Git
+12	2.5  Schedule of Activities
+12	Table 2.3: Schedule of project activities
+12	Activity
+12	Start
+12	Finish
+12	Deliverable
+12	Requirement analysis
+12	04-Aug-2026
+12	18-Aug-2026
+12	Problem statement, requirement list
+12	System analysis and design
+12	19-Aug-2026
+12	15-Sep-2026
+12	SRS, DFD, ER diagram, schema
+12	Customer portal
+12	16-Sep-2026
+12	05-Oct-2026
+12	Storefront, cart, checkout, orders
+12	Owner and admin portals
+12	06-Oct-2026
+12	12-Nov-2026
+12	Menu, approvals, moderation, reports
+12	Theme, data and testing
+12	13-Nov-2026
+12	06-Dec-2026
+12	Theme, 250 dishes, 64 checks, report
+13	3.  SYSTEM DESIGN
+13	3.1  System Architecture
+13	/
+13	Figure 3.1: Three-tier architecture of BiteRush
+14	3.2  Module Description
+14	Table 3.1: Module description of the system
+14	Module
+14	Responsibility
+14	Authentication
+14	Registration, login, profile and password change; issues and verifies tokens
+14	Restaurant
+14	Catalogue, owner’s restaurant, approval and rejection, activation, analytics
+14	Dish and Category
+14	Menu items with price, photograph, vegetarian flag, spice level, availability
+14	Cart
+14	One basket per customer, restricted to a single restaurant, with coupons
+14	Order
+14	Placement, numbering, status transitions with history, cancellation
+14	Coupon and Reward
+14	Percentage or fixed discounts with limits and expiry; loyalty points
+14	Delivery and Review
+14	Partner assignment and status; one verified rating per order
+14	Notification and Admin
+14	In-application messages; dashboard, moderation, approvals, reports
+14	3.3  Data Flow Diagrams
+14	/
+14	Figure 3.2: Data flow diagram – level 0 (context level)
+15	/
+15	Figure 3.3: Data flow diagram – level 1
+15	/
+15	Figure 3.4: Data flow diagram – level 2 (process 4.0, place order)
+16	3.4  Use Case Diagram
+16	/
+16	Figure 3.5: Use case diagram
+16	3.5  Entity Relationship Diagram
+16	/
+16	Figure 3.6: Entity relationship diagram
+17	3.6  Database Design
+17	3.6.1  users Collection
+17	Table 3.2: users collection
+17	Field
+17	Type
+17	Constraint / notes
+17	name, email, phone
+17	String
+17	Name required; e-mail unique and lowercase; Indian mobile pattern
+17	password
+17	String
+17	bcrypt hash, minimum six characters, excluded from queries
+17	role
+17	String
+17	customer, restaurant_owner, delivery_partner or admin
+17	rewardPoints, isBlocked
+17	Number, Boolean
+17	Loyalty balance; blocked users cannot log in
+17	3.6.2  restaurants Collection
+17	Table 3.3: restaurants collection
+17	Field
+17	Type
+17	Constraint / notes
+17	owner
+17	ObjectId
+17	Required, indexed, references users
+17	name, slug
+17	String
+17	Slug unique, generated from the name
+17	cuisineType, address
+17	Array, Object
+17	Cuisine filters; line1, area, city, pincode
+17	isApproved, isActive, avgRating
+17	Boolean, Number
+17	Approval and activation indexed; rating recomputed on review
+17	minOrder, deliveryFee, coverImage
+17	Number, String
+17	Delivery information and banner photograph
+18	3.6.3  dishes Collection
+18	Table 3.4: dishes collection
+18	Field
+18	Type
+18	Constraint / notes
+18	restaurant, category
+18	ObjectId
+18	Restaurant required and indexed; category optional
+18	name, description
+18	String
+18	Name required and trimmed
+18	price, discountedPrice
+18	Number
+18	Price required and non-negative
+18	image
+18	String
+18	Photograph unique within the menu of its restaurant
+18	isVeg, isAvailable, spiceLevel
+18	Boolean, String
+18	Availability hides the dish immediately; mild, medium or spicy
+18	3.6.4  orders Collection
+18	Table 3.5: orders collection
+18	Field
+18	Type
+18	Constraint / notes
+18	orderNumber
+18	String
+18	Unique, generated as BR followed by six digits
+18	customer, restaurant, deliveryPartner
+18	ObjectId
+18	Required references; partner assigned on acceptance
+18	items
+18	Array
+18	Dish reference plus a copy of name, price, quantity and image
+18	payment, status, statusHistory
+18	Object, Array
+18	COD or online; eight enumerated states with a history entry each
+18	subtotal, deliveryFee, discount, total
+18	Number
+18	Monetary summary in rupees, computed on the server
+18	3.7  User Interface Design
+18	3.8  Security Design
+20	4.  IMPLEMENTATION
+20	4.1  Technology Stack
+20	Table 4.1: Technology stack of BiteRush
+20	Layer
+20	Technology
+20	Purpose
+20	Client
+20	React 18.2, React Router 6.20
+20	Component interface and role-based routing
+20	Client
+20	Vite 5.0, Tailwind CSS 3.3, Axios 1.6
+20	Bundling, design tokens and a single service layer
+20	Server
+20	Node.js 18, Express 4.18
+20	Runtime, routing and middleware
+20	Server
+20	Mongoose 7.6, MongoDB 6
+20	Schema validation and document storage
+20	Server
+20	bcryptjs, jsonwebtoken, Multer
+20	Password hashing, session tokens and image uploads
+20	4.2  REST API Design
+20	Table 4.2: Representative REST API endpoints
+20	Method and path
+20	Purpose
+20	Access
+20	POST /api/auth/register · /login
+20	Create an account and obtain a token
+20	Public
+20	GET /api/restaurants · /:id
+20	List approved restaurants; read one with its menu
+20	Public
+20	PUT /api/restaurants/:id/approve
+20	Approve a pending restaurant
+20	Admin
+20	POST /api/cart/add · /apply-coupon
+20	Add a dish (one restaurant) and apply a coupon
+20	Customer
+20	POST /api/orders
+20	Place an order and clear the basket
+20	Customer
+20	PUT /api/orders/:id/status
+20	Advance the order workflow
+20	Owner, delivery, admin
+20	GET /api/admin/dashboard
+20	Platform totals for the dashboard
+20	Admin
+21	4.3  Authentication and Authorisation
+21	4.4  Order Lifecycle Management
+21	Table 4.3: Order status workflow
+21	Status
+21	Meaning
+21	Set by
+21	pending
+21	Placed and waiting for the restaurant
+21	Customer
+21	confirmed
+21	Accepted by the restaurant
+21	Restaurant owner
+21	preparing
+21	Food is being cooked
+21	Restaurant owner
+21	ready
+21	Packed and waiting for a rider
+21	Restaurant owner
+21	picked_up
+21	Collected by the delivery partner
+21	Delivery partner
+21	on_the_way
+21	Rider is travelling to the customer
+21	Delivery partner
+21	delivered
+21	Handed over; reward points credited
+21	Delivery partner or owner
+21	cancelled
+21	Cancelled before acceptance, or by an administrator
+21	Customer, admin
+22	4.5  Demonstration Data and Images
+22	4.6  Interface Implementation
+22	/
+22	Figure 4.1: Home page of BiteRush
+23	5.  TESTING
+23	Testing a four-role application is largely a matter of proving that the boundaries between roles hold.
+23	5.1  Testing Strategy
+23	5.2  Test Cases and Results
+23	Table 5.1: Test cases and results
+23	ID
+23	Test case
+23	Expected result
+23	Status
+23	TC-01
+23	Register with a duplicate e-mail address
+23	Rejected with a validation message
+23	Pass
+23	TC-02
+23	Administrative endpoint called with a customer token
+23	403 Forbidden
+23	Pass
+23	TC-03
+23	List restaurants as a visitor
+23	Only approved and active restaurants returned
+23	Pass
+23	TC-04
+23	Add a dish from a second restaurant to a full cart
+23	409 Conflict; basket unchanged
+23	Pass
+23	TC-05
+23	Apply an expired coupon
+23	Rejected with an explanatory message
+23	Pass
+23	TC-06
+23	Place an order with a valid address
+23	Order numbered; cart cleared
+23	Pass
+23	TC-07
+23	Change a price after an order is placed
+23	The order keeps its original amount
+23	Pass
+23	TC-08
+23	Owner edits a dish of another restaurant
+23	404 Not Found; no modification
+23	Pass
+23	TC-09
+23	Review the same restaurant twice
+23	Second review rejected by the unique index
+23	Pass
+23	TC-10
+23	Admin approves a pending restaurant
+23	Restaurant appears on the storefront
+23	Pass
+24	5.3  Defects and Observations
+24	Testing found defects that would have been visible in a demonstration, and each was corrected.
+24	▪  A restaurant could be missing from its owner’s dashboard; a route scoped to the token now supplies /restaurants/mine.
+24	▪  A newly registered restaurant was visible before approval; the public query now requires approval and activation.
+24	▪  Cart totals disagreed with order totals; all monetary values are now computed on the server.
+25	6.  CONCLUSION AND FUTURE SCOPE
+25	6.1  Conclusion
+25	6.2  Limitations of the System
+25	▪  Online payment is a placeholder; cash on delivery is the only completed method.
+25	▪  Rider location is not tracked and delivery time is an estimate supplied by the restaurant.
+25	▪  Owner analytics and the administrative fulfilment breakdown still show fixed figures.
+25	6.3  Future Scope
+25	▪  Payment-gateway integration with webhook-driven status and refunds.
+25	▪  A recommendation engine driven by each customer’s order history.
+25	▪  Native mobile applications for customers and riders, reusing the same REST API.
+26	BIBLIOGRAPHY
+26	Book References:
+26	[1]  William Stallings, “Cryptography and Network Security: Principles and Practices”, Pearson Education, Third Edition.
+26	[2]  Ian Sommerville, “Software Engineering”, Pearson Education, Tenth Edition.
+26	[3]  Elmasri and Navathe, “Fundamentals of Database Systems”, Pearson Education, Seventh Edition.
+26	[4]  Roger S. Pressman, “Software Engineering: A Practitioner’s Approach”, McGraw-Hill, Eighth Edition.
+26	Web References:
+26	[1]  “React Documentation”, https://react.dev
+26	[2]  “Express – Node.js web application framework”, https://expressjs.com
+26	[3]  “Mongoose ODM Documentation”, https://mongoosejs.com/docs
+26	[4]  “MongoDB Manual”, https://www.mongodb.com/docs/manual
+26	[5]  “JSON Web Token Introduction”, https://jwt.io/introduction
+26	[6]  “Tailwind CSS Documentation”, https://tailwindcss.com/docs

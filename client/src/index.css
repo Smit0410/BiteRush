@@ -1,0 +1,110 @@
+@import url('https://fonts.googleapis.com/css2?family=Karla:wght@300;400;500;600;700;800&family=Marcellus&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+  }
+  * {
+    @apply box-border;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+  ::selection {
+    background: #e8ce86;
+    color: #4b1416;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-secondary hover:bg-secondary-dark text-[#FFF8EA] font-semibold px-6 py-3 rounded-lg border border-gold/50 shadow-[0_3px_0_#7A3F12] transition-all duration-200 hover:shadow-lg active:translate-y-[2px] active:shadow-none;
+  }
+  .btn-outline {
+    @apply border-2 border-primary text-primary hover:bg-primary hover:text-[#F7E7C8] font-semibold px-6 py-3 rounded-lg transition-all duration-200;
+  }
+  .card {
+    @apply bg-cream-card rounded-2xl border border-[#E4CFA6] shadow-temple transition-all duration-300;
+  }
+  .input-field {
+    @apply w-full bg-cream-card border border-[#DCC49B] rounded-lg px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-transparent transition-all;
+  }
+  .sidebar-link {
+    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-ink-soft hover:bg-secondary/10 hover:text-primary transition-all duration-200;
+  }
+  .sidebar-link.active {
+    @apply bg-primary text-[#F7E7C8] hover:bg-primary hover:text-[#F7E7C8];
+  }
+}
+
+@layer utilities {
+  /* Rangoli lattice used behind hero and banner blocks */
+  .bg-mandala {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23D9B25E' stroke-width='1.2'%3E%3Ccircle cx='60' cy='60' r='26'/%3E%3Ccircle cx='60' cy='60' r='12'/%3E%3Cpath d='M60 20 L68 44 L92 52 L68 60 L60 84 L52 60 L28 52 L52 44 Z'/%3E%3Ccircle cx='0' cy='0' r='8'/%3E%3Ccircle cx='120' cy='0' r='8'/%3E%3Ccircle cx='0' cy='120' r='8'/%3E%3Ccircle cx='120' cy='120' r='8'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 120px 120px;
+    background-repeat: repeat;
+  }
+  /* Woven texture for section backgrounds */
+  .bg-weave {
+    background-image: linear-gradient(45deg, rgba(75, 20, 22, 0.045) 25%, transparent 25%, transparent 75%, rgba(75, 20, 22, 0.045) 75%),
+      linear-gradient(45deg, rgba(75, 20, 22, 0.045) 25%, transparent 25%, transparent 75%, rgba(75, 20, 22, 0.045) 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 9px 9px;
+  }
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: #c9a227;
+  }
+  .ornament::before,
+  .ornament::after {
+    content: '';
+    height: 1px;
+    width: 3rem;
+    background: linear-gradient(to right, transparent, #c9a227);
+  }
+  .ornament::after {
+    background: linear-gradient(to left, transparent, #c9a227);
+  }
+  .text-gold-gradient {
+    background: linear-gradient(100deg, #e8ce86, #c9a227 45%, #f3e1c8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .arch-frame {
+    border-radius: 7rem 7rem 0.75rem 0.75rem;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-toast-in {
+  animation: toast-in 0.22s ease-out both;
+}
+
+/* Category rail scrolls by swipe/arrows instead of showing a native scrollbar */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

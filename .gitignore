@@ -1,0 +1,45 @@
+# Files not to upload to GitHub
+/TEST_ACCOUNTS.md
+/mongodb.zip
+/DEMO_CREDENTIALS.md
+/BiteRush_Project_Report.pdf
+
+
+# Dependencies
+**/node_modules/
+
+# Build output
+**/dist/
+**/build/
+
+# Environment variables and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Temporary folders
+.cloud-attachments/
+.freebuff/
+
+# Database backups
+mongodb.zip
+*.dump
+*.bak
+
+# Private project files
+TEST_ACCOUNTS.md
+DEMO_CREDENTIALS.md
+BiteRush_Project_Report.pdf
+report/sample-data.json
+
+# Uploaded files
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# System files
+.DS_Store
+Thumbs.db
