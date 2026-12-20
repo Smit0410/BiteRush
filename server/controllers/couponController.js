@@ -1,15 +1,55 @@
 const Coupon = require('../models/Coupon');
+const Restaurant = require('../models/Restaurant');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 
+// Restaurants owned by the signed-in owner (empty for admins).
+const ownedRestaurantIds = async (user) => {
+  if (user.role !== 'restaurant_owner') return [];
+  const restaurants = await Restaurant.find({ owner: user._id }).select('_id').lean();
+  return restaurants.map((r) => String(r._id));
+};
+
+const canManageCoupon = (coupon, user, ownerIds) => {
+  if (user.role === 'admin') return true;
+  if (String(coupon.createdBy || '') === String(user._id)) return true;
+  return (coupon.applicableRestaurants || []).some((id) => ownerIds.includes(String(id)));
+};
+
 const createCoupon = asyncHandler(async (req, res) => {
-  const coupon = await Coupon.create({ ...req.body, createdBy: req.user._id });
+  const payload = { ...req.body, createdBy: req.user._id };
+  delete payload.restaurant;
+
+  if (req.user.role !== 'admin') {
+    const ownerIds = await ownedRestaurantIds(req.user);
+    const requested = req.body.restaurant || req.body.applicableRestaurants?.[0];
+    const targetId = requested ? String(requested) : ownerIds[0];
+    if (!targetId || !ownerIds.includes(targetId)) {
+      throw new ApiError(403, 'You can only create coupons for your own restaurant');
+    }
+    payload.applicableRestaurants = [targetId];
+  } else if (payload.applicableRestaurants && !Array.isArray(payload.applicableRestaurants)) {
+    payload.applicableRestaurants = [payload.applicableRestaurants];
+  }
+
+  const coupon = await Coupon.create(payload);
   res.status(201).json(new ApiResponse(201, coupon, 'Coupon created'));
 });
 
 const getAllCoupons = asyncHandler(async (req, res) => {
-  const coupons = await Coupon.find().sort({ createdAt: -1 });
+  if (req.user.role === 'admin') {
+    const coupons = await Coupon.find().sort({ createdAt: -1 });
+    return res.json(new ApiResponse(200, coupons));
+  }
+
+  const ownerIds = await ownedRestaurantIds(req.user);
+  const coupons = await Coupon.find({
+    $or: [
+      { createdBy: req.user._id },
+      { applicableRestaurants: { $in: ownerIds } },
+    ],
+  }).sort({ createdAt: -1 });
   res.json(new ApiResponse(200, coupons));
 });
 
@@ -25,18 +65,39 @@ const getActiveCoupons = asyncHandler(async (req, res) => {
 const getCouponById = asyncHandler(async (req, res) => {
   const coupon = await Coupon.findById(req.params.id);
   if (!coupon) throw new ApiError(404, 'Coupon not found');
+  const ownerIds = await ownedRestaurantIds(req.user);
+  if (!canManageCoupon(coupon, req.user, ownerIds)) throw new ApiError(403, 'Not authorized');
   res.json(new ApiResponse(200, coupon));
 });
 
 const updateCoupon = asyncHandler(async (req, res) => {
-  const coupon = await Coupon.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-  if (!coupon) throw new ApiError(404, 'Coupon not found');
+  const existing = await Coupon.findById(req.params.id);
+  if (!existing) throw new ApiError(404, 'Coupon not found');
+  const ownerIds = await ownedRestaurantIds(req.user);
+  if (!canManageCoupon(existing, req.user, ownerIds)) throw new ApiError(403, 'Not authorized');
+
+  const payload = { ...req.body };
+  delete payload.createdBy;
+  delete payload.restaurant;
+  if (req.user.role !== 'admin') {
+    // Owners cannot move a coupon to another restaurant.
+    delete payload.applicableRestaurants;
+  }
+
+  const coupon = await Coupon.findByIdAndUpdate(req.params.id, payload, {
+    new: true,
+    runValidators: true,
+  });
   res.json(new ApiResponse(200, coupon, 'Coupon updated'));
 });
 
 const deleteCoupon = asyncHandler(async (req, res) => {
-  const coupon = await Coupon.findByIdAndDelete(req.params.id);
+  const coupon = await Coupon.findById(req.params.id);
   if (!coupon) throw new ApiError(404, 'Coupon not found');
+  const ownerIds = await ownedRestaurantIds(req.user);
+  if (!canManageCoupon(coupon, req.user, ownerIds)) throw new ApiError(403, 'Not authorized');
+
+  await coupon.deleteOne();
   res.json(new ApiResponse(200, null, 'Coupon deleted'));
 });
 

@@ -23,10 +23,13 @@ export const NotificationProvider = ({ children }) => {
     setLoading(true);
     try {
       const res = await notificationService.getAll();
-      const list = res?.data || res || [];
-      const notifArray = Array.isArray(list) ? list : [];
+      const payload = res?.data || res || [];
+      // API returns { notifications, unreadCount }; older shapes returned an array.
+      const notifArray = Array.isArray(payload) ? payload : payload?.notifications || [];
       setNotifications(notifArray);
-      setUnreadCount(calculateUnread(notifArray));
+      setUnreadCount(
+        typeof payload?.unreadCount === 'number' ? payload.unreadCount : calculateUnread(notifArray)
+      );
     } catch (err) {
       console.error('Failed to fetch notifications:', err);
     } finally {

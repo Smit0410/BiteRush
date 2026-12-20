@@ -71,7 +71,8 @@ const AdminDashboard = () => {
   const totalOrders = stats?.totalOrders || 850;
   const totalRevenue = stats?.totalRevenue || 245000;
   const totalDeliveryPartners = stats?.totalDeliveryPartners || 32;
-  const pendingApprovals = stats?.pendingApprovals || stats?.pendingRestaurants || 3;
+  const pendingApprovals =
+    stats?.pendingApprovalRestaurants ?? stats?.pendingApprovals ?? stats?.pendingRestaurants ?? 0;
 
   return (
     <div className="min-h-screen bg-[#FBF5E9] py-8 px-4 sm:px-6 lg:px-8">

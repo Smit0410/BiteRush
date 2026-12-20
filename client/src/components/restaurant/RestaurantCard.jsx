@@ -130,7 +130,7 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
               <span className="text-xs font-bold text-[#7E4A1B]">
                 {(restaurant?.avgRating || 4.2).toFixed(1)}
               </span>
-              <span className="text-[11px] text-ink-soft/70">({restaurant?.totalRatings || 0})</span>
+              <span className="text-[11px] text-ink-soft/70">({restaurant?.totalReviews ?? restaurant?.totalRatings ?? 0})</span>
             </div>
           </div>
 
@@ -151,7 +151,7 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
         <div className="mt-4 pt-3 border-t border-[#E9D9B8] flex items-center justify-between text-xs text-ink-soft font-medium">
           <div className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-secondary" />
-            <span>{restaurant?.estimatedDeliveryTime || '30-40 mins'}</span>
+            <span>{restaurant?.deliveryTime || restaurant?.estimatedDeliveryTime || '30-40 mins'}</span>
           </div>
           <span className="text-gold">❖</span>
           <div className="flex items-center gap-0.5">

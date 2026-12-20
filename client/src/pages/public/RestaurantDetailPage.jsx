@@ -225,7 +225,7 @@ const RestaurantDetailPage = () => {
               <span className="flex items-center gap-1 bg-green-600 text-white px-2 py-0.5 rounded text-xs">
                 {restaurant.avgRating?.toFixed(1) || '4.2'} <Star className="w-3 h-3 fill-white" />
               </span>
-              <span className="text-xs text-gray-400 font-normal">({restaurant.totalRatings || 120}+ reviews)</span>
+              <span className="text-xs text-gray-400 font-normal">({restaurant.totalReviews ?? restaurant.totalRatings ?? 0} reviews)</span>
             </div>
             <div className="flex items-center gap-1.5 pl-6 font-medium text-gray-800">
               <Clock className="w-4 h-4 text-[#B4691F]" />

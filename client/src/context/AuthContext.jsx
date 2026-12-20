@@ -84,6 +84,7 @@ export const AuthProvider = ({ children }) => {
         logout,
         updateUser,
         fetchUser,
+        refreshUser: fetchUser,
         setUser,
       }}
     >

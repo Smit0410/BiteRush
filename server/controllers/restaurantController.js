@@ -176,6 +176,11 @@ const getAllRestaurants = asyncHandler(async (req, res) => {
   }
   if (cuisine) filter.cuisineType = { $in: [cuisine] };
   if (rating) filter.avgRating = { $gte: parseFloat(rating) };
+  if (req.query.isVeg === 'true' || req.query.isVeg === true) {
+    // Only show kitchens that currently have at least one available veg dish.
+    const vegRestaurantIds = await Dish.distinct('restaurant', { isVeg: true, isAvailable: true });
+    filter._id = { $in: vegRestaurantIds };
+  }
 
   const sortMap = {
     rating: { avgRating: -1, totalOrders: -1 },
