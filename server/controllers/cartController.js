@@ -29,11 +29,17 @@ const calculateTotals = (cart) => {
 const getCart = asyncHandler(async (req, res) => {
   let cart = await Cart.findOne({ user: req.user._id })
     .populate('restaurant', 'name logo deliveryFee minOrder')
-    .populate('items.dish', 'name price isAvailable');
+    .populate('items.dish', 'name price isAvailable image');
 
   if (!cart) {
     cart = await Cart.create({ user: req.user._id, items: [] });
   }
+
+  // Older cart items were saved before dish images existed. Use the current
+  // dish image when the saved snapshot is empty.
+  cart.items.forEach((item) => {
+    if (!item.image && item.dish?.image) item.image = item.dish.image;
+  });
 
   res.json(new ApiResponse(200, cart));
 });
@@ -68,6 +74,7 @@ const addToCart = asyncHandler(async (req, res) => {
   const existingItem = cart.items.find((i) => i.dish.toString() === dishId);
   if (existingItem) {
     existingItem.qty += qty;
+    if (!existingItem.image && dish.image) existingItem.image = dish.image;
   } else {
     cart.items.push({
       dish: dish._id,

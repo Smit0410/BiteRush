@@ -1,4 +1,5 @@
 const Order = require('../models/Order');
+const Dish = require('../models/Dish');
 const Cart = require('../models/Cart');
 const Coupon = require('../models/Coupon');
 const Restaurant = require('../models/Restaurant');
@@ -18,10 +19,21 @@ const createOrder = asyncHandler(async (req, res) => {
 
   if (!deliveryAddress) throw new ApiError(400, 'Delivery address is required');
 
+  // Cart items save the dish image at add time. Fill empty snapshots from the
+  // current dish so new orders always keep the image.
+  const items = await Promise.all(
+    cart.items.map(async (item) => {
+      const plain = item.toObject ? item.toObject() : item;
+      if (plain.image) return plain;
+      const dish = await Dish.findById(item.dish).select('image');
+      return { ...plain, image: dish?.image || '' };
+    })
+  );
+
   const order = await Order.create({
     customer: req.user._id,
     restaurant: cart.restaurant._id,
-    items: cart.items,
+    items,
     deliveryAddress,
     payment: {
       method: paymentMethod,

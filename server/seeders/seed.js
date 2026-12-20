@@ -1,6 +1,37 @@
 require('dotenv').config();
 const dns = require('dns');
+const fs = require('fs');
+const path = require('path');
 dns.setServers(['8.8.8.8', '8.8.4.4']);
+
+// Existing demo food photos (tracked in Git under server/uploads/demo).
+const DEMO_IMAGES = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'demo-images.json'), 'utf8'));
+  } catch (error) {
+    return {};
+  }
+})();
+const DISH_IMAGE_TAG_BY_CATEGORY = {
+  Biryani: 'biryani',
+  Pizza: 'pizza',
+  Burger: 'burger',
+  'South Indian': 'southindian',
+  Chinese: 'chinese',
+  'Gujarati Thali': 'gujarati',
+  Desserts: 'dessert',
+  Beverages: 'beverage',
+  Punjabi: 'punjabi',
+  'North Indian': 'punjabi',
+  Sandwich: 'sandwich',
+  'Street Food': 'streetfood',
+  Healthy: 'salad',
+  Mughlai: 'punjabi',
+  Italian: 'pasta',
+  Bakery: 'breakfast',
+  Asian: 'chinese',
+  'Fast Food': 'streetfood',
+};
 const mongoose = require('mongoose');
 
 // Import models
@@ -862,7 +893,24 @@ const seedDB = async () => {
       },
     ];
 
-    const dishes = await Promise.all(dishesData.map((d) => Dish.create(d)));
+    // Assign a local demo photo based on the dish category.
+    const categoryNameById = {};
+    categories.forEach((cat) => {
+      categoryNameById[cat._id.toString()] = cat.name;
+    });
+    const imageCounters = {};
+    const pickDishImage = (categoryId) => {
+      const tag = DISH_IMAGE_TAG_BY_CATEGORY[categoryNameById[String(categoryId)]] || 'streetfood';
+      const pool = (DEMO_IMAGES[tag] || []).filter(Boolean);
+      if (!pool.length) return '';
+      const index = imageCounters[tag] || 0;
+      imageCounters[tag] = index + 1;
+      return pool[index % pool.length];
+    };
+
+    const dishes = await Promise.all(
+      dishesData.map((d) => Dish.create({ ...d, image: d.image || pickDishImage(d.category) }))
+    );
     console.log(`✅ Created ${dishes.length} Dishes across all 10 restaurants.`);
 
     // Step 7: Create 5 Coupons
