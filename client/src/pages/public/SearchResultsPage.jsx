@@ -90,10 +90,10 @@ const SearchResultsPage = () => {
 
         {/* Tab Controls */}
         <div className="flex justify-center">
-          <div className="inline-flex bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
+          <div className="inline-flex max-w-full flex-wrap justify-center bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
             <button
               onClick={() => setActiveTab('restaurants')}
-              className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+              className={`flex items-center gap-2 px-3 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
                 activeTab === 'restaurants'
                   ? 'bg-[#4B1416] text-white shadow'
                   : 'text-gray-600 hover:text-gray-900'
@@ -112,7 +112,7 @@ const SearchResultsPage = () => {
 
             <button
               onClick={() => setActiveTab('dishes')}
-              className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+              className={`flex items-center gap-2 px-3 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
                 activeTab === 'dishes'
                   ? 'bg-[#4B1416] text-white shadow'
                   : 'text-gray-600 hover:text-gray-900'

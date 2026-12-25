@@ -20,8 +20,13 @@ router.get('/restaurant', protect, restrictTo('restaurant_owner', 'admin'), getR
 router.get('/', protect, restrictTo('admin'), getAllOrders);
 
 // Specific order operations
-router.put('/:id/status', protect, updateOrderStatus);
-router.put('/:id/cancel', protect, cancelOrder);
+router.put(
+  '/:id/status',
+  protect,
+  restrictTo('restaurant_owner', 'delivery_partner', 'admin'),
+  updateOrderStatus
+);
+router.put('/:id/cancel', protect, restrictTo('customer', 'admin'), cancelOrder);
 router.get('/:id', protect, getOrderById);
 
 module.exports = router;

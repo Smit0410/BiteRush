@@ -1,8 +1,13 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Address = require('../models/Address');
+const Restaurant = require('../models/Restaurant');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
+
+// Never send password hashes or reset tokens in admin/self responses.
+const SAFE_USER_FIELDS = '-password -resetPasswordToken -resetPasswordExpire';
 
 // @desc    Get all users (admin)
 const getAllUsers = asyncHandler(async (req, res) => {
@@ -21,14 +26,16 @@ const getAllUsers = asyncHandler(async (req, res) => {
   }
 
   const total = await User.countDocuments(filter);
-  const users = await User.find(filter).skip(skip).limit(limit).sort({ createdAt: -1 });
+  const users = await User.find(filter).select(SAFE_USER_FIELDS).skip(skip).limit(limit).sort({ createdAt: -1 });
 
   res.json(new ApiResponse(200, { users, total, page, pages: Math.ceil(total / limit) }));
 });
 
 // @desc    Get user by ID
 const getUserById = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.params.id).populate('favouriteRestaurants', 'name logo');
+  const user = await User.findById(req.params.id)
+    .select(SAFE_USER_FIELDS)
+    .populate('favouriteRestaurants', 'name logo');
   if (!user) throw new ApiError(404, 'User not found');
   res.json(new ApiResponse(200, user));
 });
@@ -40,7 +47,7 @@ const updateUser = asyncHandler(async (req, res) => {
     req.params.id,
     { name, phone, email },
     { new: true, runValidators: true }
-  );
+  ).select(SAFE_USER_FIELDS);
   if (!user) throw new ApiError(404, 'User not found');
   res.json(new ApiResponse(200, user, 'User updated'));
 });
@@ -54,14 +61,18 @@ const deleteUser = asyncHandler(async (req, res) => {
 
 // @desc    Block user
 const blockUser = asyncHandler(async (req, res) => {
-  const user = await User.findByIdAndUpdate(req.params.id, { isBlocked: true }, { new: true });
+  const user = await User.findByIdAndUpdate(req.params.id, { isBlocked: true }, { new: true }).select(
+    SAFE_USER_FIELDS
+  );
   if (!user) throw new ApiError(404, 'User not found');
   res.json(new ApiResponse(200, user, 'User blocked'));
 });
 
 // @desc    Unblock user
 const unblockUser = asyncHandler(async (req, res) => {
-  const user = await User.findByIdAndUpdate(req.params.id, { isBlocked: false }, { new: true });
+  const user = await User.findByIdAndUpdate(req.params.id, { isBlocked: false }, { new: true }).select(
+    SAFE_USER_FIELDS
+  );
   if (!user) throw new ApiError(404, 'User not found');
   res.json(new ApiResponse(200, user, 'User unblocked'));
 });
@@ -97,7 +108,13 @@ const updateAddress = asyncHandler(async (req, res) => {
     await Address.updateMany({ user: req.user._id }, { isDefault: false });
   }
 
-  Object.assign(address, req.body);
+  // Only address fields can be edited; the owner of the address never changes.
+  const editable = ['label', 'line1', 'line2', 'area', 'city', 'pincode', 'landmark', 'isDefault', 'coordinates'];
+  const updates = {};
+  editable.forEach((field) => {
+    if (req.body[field] !== undefined) updates[field] = req.body[field];
+  });
+  Object.assign(address, updates);
   await address.save();
 
   res.json(new ApiResponse(200, address, 'Address updated'));
@@ -112,9 +129,15 @@ const deleteAddress = asyncHandler(async (req, res) => {
 
 // @desc    Add favourite restaurant
 const addFavourite = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.restaurantId)) {
+    throw new ApiError(400, 'Invalid restaurant id');
+  }
+  const restaurant = await Restaurant.findById(req.params.restaurantId).select('_id');
+  if (!restaurant) throw new ApiError(404, 'Restaurant not found');
+
   const user = await User.findById(req.user._id);
-  if (!user.favouriteRestaurants.includes(req.params.restaurantId)) {
-    user.favouriteRestaurants.push(req.params.restaurantId);
+  if (!user.favouriteRestaurants.some((id) => String(id) === String(restaurant._id))) {
+    user.favouriteRestaurants.push(restaurant._id);
     await user.save();
   }
   res.json(new ApiResponse(200, null, 'Added to favourites'));

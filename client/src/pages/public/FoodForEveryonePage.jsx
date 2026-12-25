@@ -38,8 +38,8 @@ const FoodForEveryonePage = () => {
       if (statsRes.status === 'fulfilled') {
         const sData = statsRes.value?.data || statsRes.value;
         setStats({
-          totalDonations: sData?.totalDonations || sData?.total || 142,
-          mealsShared: sData?.mealsShared || sData?.totalMeals || 1840,
+          totalDonations: sData?.totalDonations ?? sData?.total ?? 0,
+          mealsShared: sData?.mealsShared ?? sData?.totalMeals ?? 0,
         });
       }
 
@@ -69,7 +69,7 @@ const FoodForEveryonePage = () => {
 
   const handleDonateSuccess = (createdDonation) => {
     setDonationSuccessMsg(
-      `Thank you! Your donation #${createdDonation?._id || 'NEW'} has been listed. You earned reward points!`
+      'Thank you! Your donation has been listed and is now visible to the community.'
     );
     setToast({ message: 'Donation created successfully! Thank you for your kindness.', type: 'success' });
     setActiveTab('browse');
@@ -88,12 +88,12 @@ const FoodForEveryonePage = () => {
       )}
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-[#4B1416] via-[#6B1D1D] to-[#4B1416] text-white py-16 px-4 sm:px-6 lg:px-8">
+      <section className="bg-gradient-to-r from-[#4B1416] via-[#6B1D1D] to-[#4B1416] text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 bg-[#B4691F] text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow">
             <HeartHandshake className="w-4 h-4" /> Community Food Initiative
           </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
             Help Feed Someone Today
           </h1>
           <p className="text-amber-100 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
@@ -129,7 +129,7 @@ const FoodForEveryonePage = () => {
           <div className="bg-white p-1.5 rounded-2xl shadow-lg border border-slate-100 inline-flex">
             <button
               onClick={() => setActiveTab('browse')}
-              className={`flex items-center gap-2 px-6 sm:px-8 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+              className={`flex items-center gap-2 px-4 sm:px-6 lg:px-8 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all ${
                 activeTab === 'browse'
                   ? 'bg-[#4B1416] text-white shadow-md'
                   : 'text-gray-600 hover:text-gray-900'
@@ -148,7 +148,7 @@ const FoodForEveryonePage = () => {
 
             <button
               onClick={() => setActiveTab('donate')}
-              className={`flex items-center gap-2 px-6 sm:px-8 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+              className={`flex items-center gap-2 px-4 sm:px-6 lg:px-8 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all ${
                 activeTab === 'donate'
                   ? 'bg-[#4B1416] text-white shadow-md'
                   : 'text-gray-600 hover:text-gray-900'
@@ -263,9 +263,10 @@ const FoodForEveryonePage = () => {
         {/* Claim Modal */}
         {selectedDonationForClaim && (
           <ClaimModal
+            isOpen={Boolean(selectedDonationForClaim)}
             donation={selectedDonationForClaim}
             onClose={() => setSelectedDonationForClaim(null)}
-            onSuccess={handleClaimSuccess}
+            onClaimSuccess={handleClaimSuccess}
           />
         )}
 

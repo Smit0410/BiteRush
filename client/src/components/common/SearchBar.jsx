@@ -24,7 +24,7 @@ const SearchBar = ({ placeholder = 'Search restaurants, dishes...', onSearch, cl
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={placeholder}
-        className="flex-1 outline-none text-sm bg-transparent placeholder-gray-400"
+        className="flex-1 min-w-0 outline-none text-sm bg-transparent placeholder-gray-400"
       />
       {query && (
         <button type="button" onClick={() => setQuery('')} className="p-1 hover:bg-gray-100 rounded-full">

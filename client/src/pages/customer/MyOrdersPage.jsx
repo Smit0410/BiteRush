@@ -30,7 +30,10 @@ const MyOrdersPage = () => {
     try {
       setLoading(true);
       const params = { page, limit: 10 };
-      if (activeTab === 'completed') {
+      // The server filters by group so pagination and totals stay correct.
+      if (activeTab === 'active') {
+        params.status = 'active';
+      } else if (activeTab === 'completed') {
         params.status = 'delivered';
       } else if (activeTab === 'cancelled') {
         params.status = 'cancelled';
@@ -39,16 +42,10 @@ const MyOrdersPage = () => {
       const res = await orderService.getMyOrders(params);
       const data = res?.data || res;
 
-      let list = data?.orders || (Array.isArray(data) ? data : []);
-
-      // If active tab selected, filter client-side if server returns all or multiple
-      if (activeTab === 'active') {
-        const activeStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'picked_up', 'on_the_way'];
-        list = list.filter((o) => activeStatuses.includes(o.status));
-      }
+      const list = data?.orders || (Array.isArray(data) ? data : []);
 
       setOrders(list);
-      setTotal(data?.total || list.length);
+      setTotal(data?.total ?? list.length);
       setTotalPages(data?.pages || Math.ceil(list.length / 10) || 1);
     } catch (err) {
       setToast({ message: err?.message || 'Failed to load your orders', type: 'error' });

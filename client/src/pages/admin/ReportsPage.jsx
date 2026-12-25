@@ -1,61 +1,65 @@
 import React, { useState, useEffect } from 'react';
 import {
-  BarChart3,
-  TrendingUp,
   DollarSign,
   ShoppingBag,
   Users,
   Store,
-  HeartHandshake,
-  Calendar,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import adminService from '../../services/adminService';
-import restaurantService from '../../services/restaurantService';
 import donationService from '../../services/donationService';
 import StatsCard from '../../components/dashboard/StatsCard';
 import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
 
-const STATUS_DISTRIBUTION = [
-  { status: 'Delivered', count: 680, percentage: '80%', color: 'bg-green-500' },
-  { status: 'In Delivery', count: 65, percentage: '8%', color: 'bg-amber-500' },
-  { status: 'Kitchen Preparing', count: 42, percentage: '5%', color: 'bg-orange-500' },
-  { status: 'Cancelled', count: 63, percentage: '7%', color: 'bg-red-400' },
-];
-
 const ReportsPage = () => {
   const [stats, setStats] = useState(null);
   const [donationStats, setDonationStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchReportsData = async () => {
       try {
         setLoading(true);
+        setError(null);
         const [dashRes, donRes] = await Promise.allSettled([
           adminService.getDashboard(),
           donationService.getStats(),
         ]);
 
-        if (dashRes.status === 'fulfilled') {
-          const d = dashRes.value?.data || dashRes.value;
-          setStats(d);
+        if (cancelled) return;
+
+        if (dashRes.status !== 'fulfilled' || donRes.status !== 'fulfilled') {
+          throw new Error('Failed to retrieve reports and metrics');
         }
 
-        if (donRes.status === 'fulfilled') {
-          const don = donRes.value?.data || donRes.value;
-          setDonationStats(don);
-        }
+        const dashData = dashRes.value?.data || dashRes.value;
+        const donData = donRes.value?.data || donRes.value;
+        if (!dashData) throw new Error('Reports data is unavailable');
+
+        setStats(dashData);
+        setDonationStats(donData || null);
       } catch (err) {
-        setToast({ message: 'Failed to retrieve reports and metrics', type: 'error' });
+        if (cancelled) return;
+        const message = err?.message || 'Failed to retrieve reports and metrics';
+        setError(message);
+        setToast({ message, type: 'error' });
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchReportsData();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
 
   if (loading) {
     return (
@@ -65,18 +69,36 @@ const ReportsPage = () => {
     );
   }
 
-  const totalUsers = stats?.totalUsers || 240;
-  const totalOrders = stats?.totalOrders || 850;
-  const totalRevenue = stats?.totalRevenue || 245000;
-  const totalRestaurants = stats?.totalRestaurants || 48;
+  if (error) {
+    return (
+      <div className="min-h-screen bg-[#FBF5E9] flex items-center justify-center px-4">
+        <div className="w-full max-w-md bg-white rounded-3xl border border-slate-100 shadow-sm p-8 text-center space-y-4">
+          <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
+          <h1 className="text-xl font-bold text-[#4B1416]">Could not load reports</h1>
+          <p className="text-sm text-gray-500">{error}</p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4B1416] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#6B1D1D] transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
-  const topRestaurants = [
-    { name: 'Swati Snacks', area: 'Law Garden', orders: 184, revenue: 55200 },
-    { name: 'Manek Chowk Street Eats', area: 'Old City', orders: 152, revenue: 38000 },
-    { name: 'Gordhan Thal', area: 'SG Highway', orders: 140, revenue: 63000 },
-    { name: 'Honest Pav Bhaji', area: 'Prahlad Nagar', orders: 125, revenue: 27500 },
-    { name: 'Moti Mahal Delux', area: 'Bodakdev', orders: 98, revenue: 44100 },
-  ];
+  const totalUsers = stats?.totalUsers ?? 0;
+  const totalOrders = stats?.totalOrders ?? 0;
+  const totalRevenue = stats?.totalRevenue ?? 0;
+  const totalRestaurants = stats?.totalRestaurants ?? 0;
+  const orderStatusBreakdown = Array.isArray(stats?.orderStatusBreakdown)
+    ? stats.orderStatusBreakdown
+    : [];
+  const topRestaurants = Array.isArray(stats?.topRestaurants) ? stats.topRestaurants : [];
+  const donationTotal = donationStats?.totalDonations ?? donationStats?.total ?? 0;
+  const mealsShared = donationStats?.mealsShared ?? 0;
+  const availableListings = donationStats?.available ?? 0;
 
   return (
     <div className="min-h-screen bg-[#FBF5E9] py-8 px-4 sm:px-6 lg:px-8">
@@ -131,24 +153,33 @@ const ReportsPage = () => {
             <p className="text-xs text-gray-400">Order lifecycle performance and success rates</p>
           </div>
 
-          <div className="space-y-4">
-            {STATUS_DISTRIBUTION.map((item) => (
-              <div key={item.status} className="space-y-1.5">
-                <div className="flex justify-between items-center text-xs font-semibold">
-                  <span className="text-gray-700">{item.status}</span>
-                  <span className="text-gray-900 font-bold">
-                    {item.count} orders ({item.percentage})
-                  </span>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
-                  <div
-                    className={`${item.color} h-3 rounded-full transition-all duration-500`}
-                    style={{ width: item.percentage }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+          {totalOrders > 0 && orderStatusBreakdown.length > 0 ? (
+            <div className="space-y-4">
+              {orderStatusBreakdown.map((item) => {
+                const percentage = Math.min(100, Math.max(0, Number(item.percentage) || 0));
+                return (
+                  <div key={item.status} className="space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold">
+                      <span className="text-gray-700">{item.status}</span>
+                      <span className="text-gray-900 font-bold">
+                        {item.count} orders ({percentage}%)
+                      </span>
+                    </div>
+                    <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                      <div
+                        className={`${item.color || 'bg-slate-400'} h-3 rounded-full transition-all duration-500`}
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-xs text-gray-400">
+              No orders yet. Fulfillment breakdown will appear after the first order.
+            </div>
+          )}
         </div>
 
         {/* Top 5 Restaurants & Donation Activity Grid */}
@@ -160,35 +191,43 @@ const ReportsPage = () => {
               <p className="text-xs text-gray-400">Highest grossing partner restaurants in Ahmedabad</p>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-100 text-gray-400 uppercase text-[11px]">
-                    <th className="py-3 px-3">Restaurant</th>
-                    <th className="py-3 px-3">Locality</th>
-                    <th className="py-3 px-3">Orders</th>
-                    <th className="py-3 px-3">Revenue</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {topRestaurants.map((res, idx) => (
-                    <tr key={idx} className="hover:bg-slate-50 transition">
-                      <td className="py-3 px-3 font-bold text-gray-900 flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-slate-100 text-gray-600 text-[10px] flex items-center justify-center font-bold">
-                          {idx + 1}
-                        </span>
-                        <span>{res.name}</span>
-                      </td>
-                      <td className="py-3 px-3 text-gray-500">{res.area}</td>
-                      <td className="py-3 px-3 font-semibold text-[#4B1416]">{res.orders}</td>
-                      <td className="py-3 px-3 font-bold text-green-700">
-                        ₹{res.revenue.toLocaleString('en-IN')}
-                      </td>
+            {topRestaurants.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-100 text-gray-400 uppercase text-[11px]">
+                      <th className="py-3 px-3">Restaurant</th>
+                      <th className="py-3 px-3">Locality</th>
+                      <th className="py-3 px-3">Orders</th>
+                      <th className="py-3 px-3">Revenue</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {topRestaurants.map((res, idx) => (
+                      <tr key={`${res.name}-${idx}`} className="hover:bg-slate-50 transition">
+                        <td className="py-3 px-3 font-bold text-gray-900">
+                          <span className="flex items-center gap-2">
+                            <span className="w-5 h-5 rounded-full bg-slate-100 text-gray-600 text-[10px] flex items-center justify-center font-bold shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span>{res.name}</span>
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-gray-500">{res.area || '—'}</td>
+                        <td className="py-3 px-3 font-semibold text-[#4B1416]">{res.orders ?? 0}</td>
+                        <td className="py-3 px-3 font-bold text-green-700">
+                          ₹{Number(res.revenue || 0).toLocaleString('en-IN')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center text-xs text-gray-400">
+                No restaurant order data yet.
+              </div>
+            )}
           </div>
 
           {/* Social Initiative: Donation Summary */}
@@ -206,21 +245,17 @@ const ReportsPage = () => {
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex justify-between items-center">
                 <span className="text-xs text-amber-100">Total Food Donations</span>
-                <span className="text-2xl font-black text-[#B4691F]">
-                  {donationStats?.totalDonations || 142}
-                </span>
+                <span className="text-2xl font-black text-[#B4691F]">{donationTotal}</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex justify-between items-center">
                 <span className="text-xs text-amber-100">Meals Shared / Fed</span>
-                <span className="text-2xl font-black text-white">
-                  {donationStats?.mealsShared || 1840}+
-                </span>
+                <span className="text-2xl font-black text-white">{mealsShared}</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex justify-between items-center">
                 <span className="text-xs text-amber-100">Active Available Listings</span>
-                <span className="text-2xl font-black text-green-400">12</span>
+                <span className="text-2xl font-black text-green-400">{availableListings}</span>
               </div>
             </div>
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -50,8 +50,23 @@ const AdminSidebar = () => {
     navigate('/login');
   };
 
+  // Close the mobile drawer with Escape and stop the page behind it from scrolling.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen]);
+
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-gray-200 w-64">
+    <div className="flex flex-col h-full bg-white border-r border-gray-200 w-64 max-w-[80vw]">
       {/* Brand */}
       <div className="p-6 border-b border-gray-100 flex items-center justify-between">
         <Link to="/admin/dashboard" className="flex items-center gap-1.5">
@@ -110,17 +125,25 @@ const AdminSidebar = () => {
 
   return (
     <>
-      {/* Mobile toggle button */}
-      <div className="lg:hidden fixed top-4 left-4 z-50">
+      {/* Mobile top bar: stays in flow so it never covers page headings */}
+      <header className="lg:hidden sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-gray-200 bg-white/95 px-4 backdrop-blur">
+        <Link to="/admin/dashboard" className="flex items-center gap-1.5">
+          <span className="text-lg font-black text-secondary">Bite</span>
+          <span className="text-lg font-black text-primary">Rush</span>
+          <span className="ml-1 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold text-white">
+            Admin
+          </span>
+        </Link>
         <button
           type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
-          className="p-2.5 rounded-xl bg-white shadow-md border border-gray-200 text-gray-700"
-          aria-label="Open sidebar"
+          onClick={() => setIsOpen(true)}
+          className="rounded-xl border border-gray-200 bg-white p-2 text-gray-700 shadow-sm"
+          aria-label="Open navigation menu"
+          aria-expanded={isOpen}
         >
-          <Menu className="w-5 h-5" />
+          <Menu className="h-5 w-5" />
         </button>
-      </div>
+      </header>
 
       {/* Desktop static sidebar */}
       <aside className="hidden lg:block shrink-0 h-screen sticky top-0">
@@ -129,12 +152,12 @@ const AdminSidebar = () => {
 
       {/* Mobile drawer overlay */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Main navigation">
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-sm"
             onClick={() => setIsOpen(false)}
           />
-          <div className="relative z-10">{sidebarContent}</div>
+          <div className="relative z-10 h-full shadow-2xl">{sidebarContent}</div>
         </div>
       )}
     </>

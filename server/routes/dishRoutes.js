@@ -20,9 +20,9 @@ router.get('/:id', optionalAuth, getDishById);
 
 // Protected routes
 router.post('/', protect, restrictTo('restaurant_owner', 'admin'), upload.single('image'), createDish);
-router.patch('/:id/availability', protect, setAvailability);
-router.put('/:id/toggle-availability', protect, toggleAvailability);
-router.put('/:id', protect, upload.single('image'), updateDish);
-router.delete('/:id', protect, deleteDish);
+router.patch('/:id/availability', protect, restrictTo('restaurant_owner', 'admin'), setAvailability);
+router.put('/:id/toggle-availability', protect, restrictTo('restaurant_owner', 'admin'), toggleAvailability);
+router.put('/:id', protect, restrictTo('restaurant_owner', 'admin'), upload.single('image'), updateDish);
+router.delete('/:id', protect, restrictTo('restaurant_owner', 'admin'), deleteDish);
 
 module.exports = router;

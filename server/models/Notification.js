@@ -11,7 +11,7 @@ const notificationSchema = new mongoose.Schema(
     message: { type: String, required: true },
     type: {
       type: String,
-      enum: ['order', 'delivery', 'donation', 'system', 'reward'],
+      enum: ['order', 'delivery', 'donation', 'system', 'reward', 'verification'],
       default: 'system',
     },
     isRead: { type: Boolean, default: false },
@@ -19,5 +19,8 @@ const notificationSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+notificationSchema.index({ user: 1, isRead: 1, createdAt: -1 });
+notificationSchema.index({ user: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Notification', notificationSchema);

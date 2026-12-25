@@ -33,15 +33,23 @@ const createReview = asyncHandler(async (req, res) => {
   } = req.body;
 
   const targetRestaurant = restaurantId || req.body.restaurantId;
-  const finalRating = restaurantRating || rating;
+  const finalRating = Number(restaurantRating ?? rating);
   const finalComment = restaurantComment || comment || '';
 
   if (!targetRestaurant) {
     throw new ApiError(400, 'Restaurant ID is required');
   }
 
-  if (!finalRating || finalRating < 1 || finalRating > 5) {
+  if (!Number.isFinite(finalRating) || finalRating < 1 || finalRating > 5) {
     throw new ApiError(400, 'Rating must be a number between 1 and 5');
+  }
+
+  let finalDeliveryRating = null;
+  if (deliveryRating !== undefined && deliveryRating !== null && deliveryRating !== '') {
+    finalDeliveryRating = Number(deliveryRating);
+    if (!Number.isFinite(finalDeliveryRating) || finalDeliveryRating < 1 || finalDeliveryRating > 5) {
+      throw new ApiError(400, 'Delivery rating must be a number between 1 and 5');
+    }
   }
 
   // Check if restaurant exists
@@ -77,7 +85,7 @@ const createReview = asyncHandler(async (req, res) => {
     order: order._id,
     restaurantRating: finalRating,
     restaurantComment: finalComment,
-    deliveryRating: deliveryRating || null,
+    deliveryRating: finalDeliveryRating,
     deliveryComment: deliveryComment || '',
     images: images || [],
     isVerified: true,
@@ -170,8 +178,8 @@ const updateReview = asyncHandler(async (req, res) => {
   } = req.body;
 
   if (restaurantRating !== undefined || rating !== undefined) {
-    const newRating = restaurantRating !== undefined ? restaurantRating : rating;
-    if (newRating < 1 || newRating > 5) {
+    const newRating = Number(restaurantRating !== undefined ? restaurantRating : rating);
+    if (!Number.isFinite(newRating) || newRating < 1 || newRating > 5) {
       throw new ApiError(400, 'Rating must be between 1 and 5');
     }
     review.restaurantRating = newRating;
@@ -182,7 +190,15 @@ const updateReview = asyncHandler(async (req, res) => {
   }
 
   if (deliveryRating !== undefined) {
-    review.deliveryRating = deliveryRating;
+    if (deliveryRating === null || deliveryRating === '' || deliveryRating === 0) {
+      review.deliveryRating = null;
+    } else {
+      const parsedDelivery = Number(deliveryRating);
+      if (!Number.isFinite(parsedDelivery) || parsedDelivery < 1 || parsedDelivery > 5) {
+        throw new ApiError(400, 'Delivery rating must be between 1 and 5');
+      }
+      review.deliveryRating = parsedDelivery;
+    }
   }
 
   if (deliveryComment !== undefined) {

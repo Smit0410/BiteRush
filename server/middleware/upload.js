@@ -1,10 +1,16 @@
+const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
 const ApiError = require('../utils/ApiError');
 
+// Resolve uploads relative to the server folder, not the process cwd, and make
+// sure the folder exists on a fresh deploy.
+const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploads/');
+    cb(null, UPLOAD_DIR);
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);

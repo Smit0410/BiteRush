@@ -198,7 +198,9 @@ const login = asyncHandler(async (req, res) => {
 // @route   GET /api/auth/me
 // @access  Private
 const getMe = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id).populate('favouriteRestaurants', 'name logo avgRating cuisineType');
+  const user = await User.findById(req.user._id)
+    .select('-password -resetPasswordToken -resetPasswordExpire')
+    .populate('favouriteRestaurants', 'name logo avgRating cuisineType');
   res.json(new ApiResponse(200, user));
 });
 

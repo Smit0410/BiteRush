@@ -172,7 +172,11 @@ const getDishById = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Dish not found');
   }
 
-  res.json(new ApiResponse(200, dish));
+  const payload = dish.toObject();
+  // Do not expose the restaurant owner's user id on a public dish response.
+  if (!isPrivileged && payload.restaurant) delete payload.restaurant.owner;
+
+  res.json(new ApiResponse(200, payload));
 });
 
 // @desc    Get dishes for a restaurant (owner/admin see unavailable items too)

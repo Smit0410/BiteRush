@@ -5,6 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const sendNotification = require('../utils/sendNotification');
+const { buildWeeklyRevenue, calculateCompletionRate } = require('../utils/analyticsHelpers');
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 const PHONE_RE = /^[6-9]\d{9}$/;
@@ -101,7 +102,8 @@ const validateRestaurant = (payload, { partial = false } = {}) => {
   }
 };
 
-// Format a restaurant for public consumption - owners only.
+// Owner contact details are only included for admins. Public shoppers get the
+// restaurant profile without the owner's name, email or phone number.
 const withOwner = (query) => query.populate('owner', 'name email phone');
 
 // @desc    Create restaurant (restaurant owner or admin)
@@ -191,12 +193,13 @@ const getAllRestaurants = asyncHandler(async (req, res) => {
   };
 
   const total = await Restaurant.countDocuments(filter);
-  const restaurants = await withOwner(
-    Restaurant.find(filter)
-      .skip(skip)
-      .limit(limit)
-      .sort(sortMap[sort] || sortMap.rating)
-  );
+  let query = Restaurant.find(filter)
+    .skip(skip)
+    .limit(limit)
+    .sort(sortMap[sort] || sortMap.rating);
+  // Admins get the owner contact; public shoppers never see the owner field.
+  query = isAdmin ? withOwner(query) : query.select('-owner');
+  const restaurants = await query;
 
   res.json(
     new ApiResponse(200, {
@@ -210,14 +213,23 @@ const getAllRestaurants = asyncHandler(async (req, res) => {
 
 // @desc    Get restaurant by ID (public, but pending/deactivated ones are private)
 const getRestaurantById = asyncHandler(async (req, res) => {
-  const restaurant = await withOwner(Restaurant.findById(req.params.id));
+  const isAdmin = req.user?.role === 'admin';
+  let query = Restaurant.findById(req.params.id);
+  if (isAdmin) query = query.populate('owner', 'name email phone');
+  const restaurant = await query;
   if (!restaurant) throw new ApiError(404, 'Restaurant not found');
 
-  const isOwner = restaurant.owner?._id?.toString() === req.user?._id?.toString();
-  const isAdmin = req.user?.role === 'admin';
+  const ownerId = String(restaurant.owner?._id || restaurant.owner || '');
+  const isOwner = Boolean(ownerId) && ownerId === String(req.user?._id || '');
 
   if ((!restaurant.isApproved || !restaurant.isActive) && !isOwner && !isAdmin) {
     throw new ApiError(404, 'Restaurant not found');
+  }
+
+  if (!isAdmin) {
+    const payload = restaurant.toObject();
+    delete payload.owner;
+    return res.json(new ApiResponse(200, payload));
   }
 
   res.json(new ApiResponse(200, restaurant));
@@ -354,17 +366,25 @@ const getRestaurantAnalytics = asyncHandler(async (req, res) => {
     throw new ApiError(403, 'Not authorized');
   }
 
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const startDate = new Date();
+  startDate.setHours(0, 0, 0, 0);
+  startDate.setDate(startDate.getDate() - 6);
 
   const orders = await Order.find({
     restaurant: restaurantId,
     status: 'delivered',
-    createdAt: { $gte: sevenDaysAgo },
-  });
+    createdAt: { $gte: startDate },
+  }).lean();
 
-  const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
+  const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
   const totalOrders = orders.length;
+  const weeklyData = buildWeeklyRevenue(orders, new Date());
+
+  const [allOrdersCount, deliveredOrdersCount] = await Promise.all([
+    Order.countDocuments({ restaurant: restaurantId }),
+    Order.countDocuments({ restaurant: restaurantId, status: 'delivered' }),
+  ]);
+  const completionRate = calculateCompletionRate(allOrdersCount, deliveredOrdersCount);
 
   const topDishes = await Order.aggregate([
     { $match: { restaurant: restaurant._id, status: 'delivered' } },
@@ -385,6 +405,8 @@ const getRestaurantAnalytics = asyncHandler(async (req, res) => {
       totalRevenue,
       totalOrders,
       avgOrderValue: totalOrders ? (totalRevenue / totalOrders).toFixed(2) : 0,
+      completionRate,
+      weeklyData,
       topDishes,
     })
   );

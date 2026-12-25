@@ -12,6 +12,7 @@ import Badge from '../../components/common/Badge';
 import Toast from '../../components/common/Toast';
 import EmptyState from '../../components/common/EmptyState';
 import getImageUrl, { DEFAULT_RESTAURANT_COVER } from '../../utils/imageUrl';
+import { formatDeliveryTime } from '../../utils/deliveryTime';
 
 const RestaurantDetailPage = () => {
   const { id } = useParams();
@@ -226,23 +227,23 @@ const RestaurantDetailPage = () => {
       {/* Info Bar */}
       <div className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-gray-600">
-          <div className="flex items-center gap-6 divide-x divide-gray-200">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-6 divide-x divide-gray-200">
             <div className="flex items-center gap-1.5 font-bold text-gray-900">
               <span className="flex items-center gap-1 bg-green-600 text-white px-2 py-0.5 rounded text-xs">
-                {restaurant.avgRating?.toFixed(1) || '4.2'} <Star className="w-3 h-3 fill-white" />
+                {(Number(restaurant.avgRating) || 0).toFixed(1)} <Star className="w-3 h-3 fill-white" />
               </span>
               <span className="text-xs text-gray-400 font-normal">({restaurant.totalReviews ?? restaurant.totalRatings ?? 0} reviews)</span>
             </div>
-            <div className="flex items-center gap-1.5 pl-6 font-medium text-gray-800">
+            <div className="flex items-center gap-1.5 pl-4 sm:pl-6 font-medium text-gray-800">
               <Clock className="w-4 h-4 text-[#B4691F]" />
-              <span>{restaurant.deliveryTime || '30-40'} mins</span>
+              <span>{formatDeliveryTime(restaurant.deliveryTime)}</span>
             </div>
-            <div className="flex items-center gap-1.5 pl-6 font-medium text-gray-800">
+            <div className="flex items-center gap-1.5 pl-4 sm:pl-6 font-medium text-gray-800">
               <IndianRupee className="w-4 h-4 text-gray-500" />
-              <span>Min. Order ₹{restaurant.minOrder || 150}</span>
+              <span>Min. Order ₹{restaurant.minOrder ?? 0}</span>
             </div>
             <div className="hidden sm:flex items-center gap-1.5 pl-6 font-medium text-gray-800">
-              <span>Delivery Fee: ₹{restaurant.deliveryFee ?? 40}</span>
+              <span>Delivery Fee: ₹{restaurant.deliveryFee ?? 0}</span>
             </div>
           </div>
 

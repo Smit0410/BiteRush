@@ -90,7 +90,7 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={{ addToast, removeToast }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
+      <div className="fixed bottom-4 left-4 right-4 z-50 flex flex-col gap-2.5 pointer-events-none sm:bottom-5 sm:left-auto sm:right-5 sm:w-full sm:max-w-sm">
         {toasts.map((toast) => {
           const style = toastStyles[toast.type] || toastStyles.info;
           return (

@@ -60,7 +60,7 @@ const AboutPage = () => {
           <span className="bg-[#B4691F]/10 text-[#B4691F] font-bold text-xs uppercase px-3 py-1 rounded-full">
             Our Story & Vision
           </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#4B1416] tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#4B1416] tracking-tight">
             Revolutionizing How Ahmedabad Eats
           </h1>
           <p className="text-gray-600 text-base sm:text-lg leading-relaxed">

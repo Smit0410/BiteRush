@@ -10,6 +10,10 @@
   * {
     @apply box-border;
   }
+  html {
+    /* Stop iOS from inflating text in landscape. */
+    -webkit-text-size-adjust: 100%;
+  }
   h1,
   h2,
   h3,
@@ -98,6 +102,15 @@
 
 .animate-toast-in {
   animation: toast-in 0.22s ease-out both;
+}
+
+/* On phones, keep form controls at 16px so iOS Safari does not zoom the page on focus. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 /* Category rail scrolls by swipe/arrows instead of showing a native scrollbar */

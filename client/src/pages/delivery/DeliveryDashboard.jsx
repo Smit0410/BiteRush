@@ -191,14 +191,51 @@ const DeliveryDashboard = () => {
         )}
 
         {/* Pending Approval Notice */}
-        {profile && !profile.isApproved && (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
-            <span>
-              <strong>Account Under Verification:</strong> Our fleet admin team is reviewing your vehicle credentials. You will be able to switch online and take deliveries as soon as approval is granted.
-            </span>
-          </div>
-        )}
+        {profile && !profile.isApproved && (() => {
+          const vStatus = profile.verificationStatus || 'pending';
+          const notice = {
+            under_review: {
+              title: 'Verification Under Review:',
+              text: 'Our admin team is reviewing your details and documents. You can go online and take deliveries as soon as approval is granted.',
+              cls: 'bg-blue-50 border-blue-200 text-blue-900',
+              iconCls: 'text-blue-600',
+            },
+            rejected: {
+              title: 'Verification Rejected:',
+              text: `${profile.rejectionReason ? `Reason: ${profile.rejectionReason}. ` : ''}Update your details or documents and submit again from your Rider Profile.`,
+              cls: 'bg-red-50 border-red-200 text-red-900',
+              iconCls: 'text-red-600',
+            },
+            resubmission_required: {
+              title: 'Resubmission Required:',
+              text: `${profile.rejectionReason ? `Reason: ${profile.rejectionReason}. ` : ''}Update your details or documents and submit again from your Rider Profile.`,
+              cls: 'bg-orange-50 border-orange-200 text-orange-900',
+              iconCls: 'text-orange-600',
+            },
+            pending: {
+              title: 'Verification Pending:',
+              text: 'Add your driving licence, address and documents, then submit for verification from your Rider Profile.',
+              cls: 'bg-amber-50 border-amber-300 text-amber-900',
+              iconCls: 'text-amber-600',
+            },
+          }[vStatus] || {
+            title: 'Account Under Verification:',
+            text: 'Our fleet admin team is reviewing your vehicle credentials. You will be able to switch online and take deliveries as soon as approval is granted.',
+            cls: 'bg-amber-50 border-amber-300 text-amber-900',
+            iconCls: 'text-amber-600',
+          };
+          return (
+            <div className={`p-4 rounded-2xl border text-xs flex items-start gap-3 ${notice.cls}`}>
+              <AlertTriangle className={`w-5 h-5 flex-shrink-0 ${notice.iconCls}`} />
+              <span className="flex-1">
+                <strong>{notice.title}</strong> {notice.text}
+                <Link to="/delivery/profile" className="block mt-1 font-bold underline">
+                  Go to Rider Profile
+                </Link>
+              </span>
+            </div>
+          );
+        })()}
 
         {/* Stats Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">

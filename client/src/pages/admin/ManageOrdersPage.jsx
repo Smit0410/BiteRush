@@ -106,8 +106,8 @@ const ManageOrdersPage = () => {
         </div>
 
         {/* Filter Bar */}
-        <div className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
+        <div className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-gray-500">Filter by Status:</span>
             <select
               value={statusFilter}
@@ -123,7 +123,7 @@ const ManageOrdersPage = () => {
             </select>
           </div>
 
-          <span className="text-xs text-gray-400">Total: {total} Orders</span>
+          <span className="text-xs text-gray-400 whitespace-nowrap">Total: {total} Orders</span>
         </div>
 
         {/* Orders Table */}

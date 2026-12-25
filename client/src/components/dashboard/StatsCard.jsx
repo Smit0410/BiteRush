@@ -23,7 +23,9 @@ const colorThemes = {
   },
 };
 
-const StatsCard = ({ icon: Icon, label, value, trend, color = 'orange' }) => {
+const StatsCard = ({ icon: Icon, label, title, value, trend, color = 'orange' }) => {
+  // Callers pass the heading as either `label` or `title`.
+  const heading = label ?? title;
   const theme = colorThemes[color] || colorThemes.orange;
 
   const isPositiveTrend = typeof trend === 'object' ? trend.isUp : typeof trend === 'number' ? trend >= 0 : String(trend).startsWith('+');
@@ -33,7 +35,7 @@ const StatsCard = ({ icon: Icon, label, value, trend, color = 'orange' }) => {
     <div className={`card p-6 border ${theme.border} bg-white flex flex-col justify-between`}>
       <div className="flex items-start justify-between">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{label}</p>
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{heading}</p>
           <h3 className="text-2xl font-black text-primary tracking-tight">{value}</h3>
         </div>
 

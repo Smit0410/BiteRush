@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Bike,
   CheckCircle,
@@ -136,15 +137,21 @@ const ManageDeliveryPartnersPage = () => {
                           </span>
                         </td>
                         <td className="py-4 px-4">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase ${
-                              partner.isApproved
-                                ? 'bg-green-50 text-green-700 border border-green-200'
-                                : 'bg-amber-50 text-amber-700 border border-amber-200'
-                            }`}
-                          >
-                            {partner.isApproved ? 'Approved' : 'Pending'}
-                          </span>
+                          {(() => {
+                            const status = partner.verificationStatus || (partner.isApproved ? 'approved' : 'pending');
+                            const styles = {
+                              approved: 'bg-green-50 text-green-700 border-green-200',
+                              under_review: 'bg-blue-50 text-blue-800 border-blue-200',
+                              rejected: 'bg-red-50 text-red-700 border-red-200',
+                              resubmission_required: 'bg-orange-50 text-orange-800 border-orange-300',
+                              pending: 'bg-amber-50 text-amber-700 border-amber-200',
+                            };
+                            return (
+                              <span className={`px-2.5 py-0.5 rounded-full font-bold text-[10px] uppercase border ${styles[status] || styles.pending}`}>
+                                {status.replace('_', ' ')}
+                              </span>
+                            );
+                          })()}
                         </td>
                         <td className="py-4 px-4">
                           <span
@@ -167,12 +174,12 @@ const ManageDeliveryPartnersPage = () => {
                         </td>
                         <td className="py-4 px-4 text-right">
                           {!partner.isApproved && (
-                            <button
-                              onClick={() => setApproveId(partner._id)}
-                              className="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition"
+                            <Link
+                              to="/admin/delivery-approvals"
+                              className="inline-block bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition"
                             >
-                              Approve
-                            </button>
+                              Review
+                            </Link>
                           )}
                         </td>
                       </tr>

@@ -4,9 +4,9 @@ import {
   DollarSign,
   ShoppingBag,
   Percent,
-  Award,
   Calendar,
-  Utensils,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import restaurantService from '../../services/restaurantService';
 import orderService from '../../services/orderService';
@@ -14,49 +14,66 @@ import StatsCard from '../../components/dashboard/StatsCard';
 import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
 
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
 const RestaurantAnalyticsPage = () => {
   const [restaurant, setRestaurant] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [recentOrders, setRecentOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchAnalyticsData = async () => {
       try {
         setLoading(true);
+        setError(null);
+
         const rRes = await restaurantService.getMyRestaurant();
         const r = rRes?.data || rRes;
+        if (!r?._id) throw new Error('Restaurant profile not found');
+        if (cancelled) return;
         setRestaurant(r);
 
-        if (r?._id) {
-          const [anRes, ordRes] = await Promise.allSettled([
-            restaurantService.getAnalytics(r._id),
-            orderService.getRestaurantOrders({ limit: 10 }),
-          ]);
+        const [anRes, ordRes] = await Promise.allSettled([
+          restaurantService.getAnalytics(r._id),
+          orderService.getRestaurantOrders({ limit: 10 }),
+        ]);
 
-          if (anRes.status === 'fulfilled') {
-            const anData = anRes.value?.data || anRes.value;
-            setAnalytics(anData);
-          }
+        if (cancelled) return;
 
-          if (ordRes.status === 'fulfilled') {
-            const ordData = ordRes.value?.data || ordRes.value;
-            const list = ordData?.orders || (Array.isArray(ordData) ? ordData : []);
-            setRecentOrders(list);
-          }
+        if (anRes.status !== 'fulfilled') {
+          throw new Error(anRes.reason?.message || 'Failed to load restaurant analytics');
+        }
+
+        const anData = anRes.value?.data || anRes.value;
+        if (!anData) throw new Error('Analytics data is unavailable');
+        setAnalytics(anData);
+
+        if (ordRes.status === 'fulfilled') {
+          const ordData = ordRes.value?.data || ordRes.value;
+          const list = ordData?.orders || (Array.isArray(ordData) ? ordData : []);
+          setRecentOrders(list);
+        } else {
+          setRecentOrders([]);
         }
       } catch (err) {
-        setToast({ message: 'Failed to load restaurant analytics', type: 'error' });
+        if (cancelled) return;
+        const message = err?.message || 'Failed to load restaurant analytics';
+        setError(message);
+        setToast({ message, type: 'error' });
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchAnalyticsData();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
 
   if (loading) {
     return (
@@ -66,31 +83,31 @@ const RestaurantAnalyticsPage = () => {
     );
   }
 
-  const totalRevenue = analytics?.totalRevenue || 12840;
-  const totalOrders = analytics?.totalOrders || recentOrders.length || 48;
-  const avgOrderValue = analytics?.avgOrderValue || (totalOrders ? Math.round(totalRevenue / totalOrders) : 260);
-  const completionRate = '96%';
+  if (error) {
+    return (
+      <div className="min-h-screen bg-[#FBF5E9] flex items-center justify-center px-4">
+        <div className="w-full max-w-md bg-white rounded-3xl border border-slate-100 shadow-sm p-8 text-center space-y-4">
+          <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
+          <h1 className="text-xl font-bold text-[#4B1416]">Could not load analytics</h1>
+          <p className="text-sm text-gray-500">{error}</p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4B1416] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#6B1D1D] transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
-  const topDishes = analytics?.topDishes && analytics.topDishes.length > 0
-    ? analytics.topDishes
-    : [
-        { _id: 'Dal Makhani', totalOrdered: 45, revenue: 9900 },
-        { _id: 'Paneer Tikka Masala', totalOrdered: 38, revenue: 9500 },
-        { _id: 'Butter Naan', totalOrdered: 120, revenue: 6000 },
-        { _id: 'Veg Biryani', totalOrdered: 29, revenue: 5800 },
-        { _id: 'Gulab Jamun (2 pcs)', totalOrdered: 42, revenue: 3360 },
-      ];
-
-  // Simulated 7-day revenue distribution for CSS bar chart
-  const weeklyData = [
-    { day: 'Mon', revenue: 1400, height: '40%' },
-    { day: 'Tue', revenue: 1800, height: '55%' },
-    { day: 'Wed', revenue: 2100, height: '65%' },
-    { day: 'Thu', revenue: 1950, height: '60%' },
-    { day: 'Fri', revenue: 2900, height: '85%' },
-    { day: 'Sat', revenue: 3500, height: '100%' },
-    { day: 'Sun', revenue: 3100, height: '90%' },
-  ];
+  const totalRevenue = analytics?.totalRevenue ?? 0;
+  const totalOrders = analytics?.totalOrders ?? 0;
+  const avgOrderValue = analytics?.avgOrderValue ?? 0;
+  const completionRate = analytics?.completionRate ?? 0;
+  const topDishes = Array.isArray(analytics?.topDishes) ? analytics.topDishes : [];
+  const weeklyData = Array.isArray(analytics?.weeklyData) ? analytics.weeklyData : [];
 
   return (
     <div className="min-h-screen bg-[#FBF5E9] py-8 px-4 sm:px-6 lg:px-8">
@@ -110,7 +127,7 @@ const RestaurantAnalyticsPage = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <StatsCard
             title="Total Revenue"
-            value={`₹${totalRevenue.toLocaleString('en-IN')}`}
+            value={`₹${Number(totalRevenue || 0).toLocaleString('en-IN')}`}
             icon={DollarSign}
             color="green"
             description="Last 7 days earnings"
@@ -124,17 +141,17 @@ const RestaurantAnalyticsPage = () => {
           />
           <StatsCard
             title="Avg. Order Value"
-            value={`₹${avgOrderValue}`}
+            value={`₹${Number(avgOrderValue || 0).toFixed(2)}`}
             icon={TrendingUp}
             color="orange"
             description="Per customer receipt"
           />
           <StatsCard
             title="Order Completion"
-            value={completionRate}
+            value={`${completionRate}%`}
             icon={Percent}
             color="purple"
-            description="Accepted & fulfilled"
+            description="Delivered vs all orders"
           />
         </div>
 
@@ -152,23 +169,28 @@ const RestaurantAnalyticsPage = () => {
               </span>
             </div>
 
-            {/* CSS Bar Chart Container */}
-            <div className="h-64 pt-6 flex items-end justify-between gap-2 sm:gap-4 px-2">
-              {weeklyData.map((d) => (
-                <div key={d.day} className="flex-1 flex flex-col items-center h-full justify-end group">
-                  <span className="text-[10px] font-bold text-gray-500 mb-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    ₹{d.revenue}
-                  </span>
-                  <div className="w-full max-w-[36px] bg-slate-100 rounded-t-xl h-full flex items-end overflow-hidden">
-                    <div
-                      className="w-full bg-gradient-to-t from-[#4B1416] to-amber-600 rounded-t-xl transition-all duration-500 group-hover:from-orange-500 group-hover:to-[#B4691F]"
-                      style={{ height: d.height }}
-                    />
+            {weeklyData.length > 0 && totalOrders > 0 ? (
+              <div className="h-64 pt-6 flex items-end justify-between gap-2 sm:gap-4 px-2">
+                {weeklyData.map((d) => (
+                  <div key={d.day} className="flex-1 flex flex-col items-center h-full justify-end group">
+                    <span className="text-[10px] font-bold text-gray-500 mb-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      ₹{Number(d.revenue || 0).toLocaleString('en-IN')}
+                    </span>
+                    <div className="w-full max-w-[36px] bg-slate-100 rounded-t-xl h-full flex items-end overflow-hidden">
+                      <div
+                        className="w-full bg-gradient-to-t from-[#4B1416] to-amber-600 rounded-t-xl transition-all duration-500 group-hover:from-orange-500 group-hover:to-[#B4691F]"
+                        style={{ height: d.height || '0%' }}
+                      />
+                    </div>
+                    <span className="text-xs font-bold text-gray-600 mt-2">{d.day}</span>
                   </div>
-                  <span className="text-xs font-bold text-gray-600 mt-2">{d.day}</span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="h-64 flex items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-xs text-gray-400">
+                No delivered orders in the last 7 days.
+              </div>
+            )}
           </div>
 
           {/* Right: Top 5 Dishes */}
@@ -178,25 +200,31 @@ const RestaurantAnalyticsPage = () => {
               <p className="text-xs text-gray-400">Your highest selling culinary delights</p>
             </div>
 
-            <div className="divide-y divide-slate-100 space-y-1">
-              {topDishes.map((dish, idx) => (
-                <div key={idx} className="py-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-7 h-7 rounded-full bg-orange-100 text-[#B4691F] font-black text-xs flex items-center justify-center">
-                      #{idx + 1}
-                    </span>
-                    <div>
-                      <h4 className="font-bold text-xs sm:text-sm text-gray-900">{dish._id}</h4>
-                      <p className="text-[11px] text-gray-400">{dish.totalOrdered} orders placed</p>
+            {topDishes.length > 0 ? (
+              <div className="divide-y divide-slate-100 space-y-1">
+                {topDishes.map((dish, idx) => (
+                  <div key={dish._id || idx} className="py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-7 h-7 rounded-full bg-orange-100 text-[#B4691F] font-black text-xs flex items-center justify-center shrink-0">
+                        #{idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-xs sm:text-sm text-gray-900 break-words">{dish._id}</h4>
+                        <p className="text-[11px] text-gray-400">{dish.totalOrdered} orders placed</p>
+                      </div>
                     </div>
-                  </div>
 
-                  <span className="font-extrabold text-xs text-[#4B1416]">
-                    ₹{dish.revenue?.toLocaleString('en-IN') || 0}
-                  </span>
-                </div>
-              ))}
-            </div>
+                    <span className="font-extrabold text-xs text-[#4B1416] shrink-0">
+                      ₹{Number(dish.revenue || 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="py-12 text-center text-xs text-gray-400">
+                No delivered orders yet. Top dishes will appear here.
+              </div>
+            )}
           </div>
         </div>
 
@@ -216,26 +244,34 @@ const RestaurantAnalyticsPage = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {recentOrders.map((ord) => (
-                  <tr key={ord._id} className="hover:bg-slate-50 transition">
-                    <td className="py-3 px-3 font-mono font-bold text-[#4B1416]">
-                      #{ord.orderNumber || ord._id?.slice(-6)}
-                    </td>
-                    <td className="py-3 px-3 font-medium text-gray-800">
-                      {ord.customer?.name || 'Customer'}
-                    </td>
-                    <td className="py-3 px-3 text-gray-500">
-                      {ord.items?.length || 1} items
-                    </td>
-                    <td className="py-3 px-3 uppercase text-gray-600">
-                      {ord.payment?.method || 'cod'}
-                    </td>
-                    <td className="py-3 px-3 font-bold text-gray-900">₹{ord.total}</td>
-                    <td className="py-3 px-3 text-gray-400">
-                      {new Date(ord.createdAt).toLocaleDateString()}
+                {recentOrders.length > 0 ? (
+                  recentOrders.map((ord) => (
+                    <tr key={ord._id} className="hover:bg-slate-50 transition">
+                      <td className="py-3 px-3 font-mono font-bold text-[#4B1416]">
+                        #{ord.orderNumber || ord._id?.slice(-6)}
+                      </td>
+                      <td className="py-3 px-3 font-medium text-gray-800">
+                        {ord.customer?.name || 'Customer'}
+                      </td>
+                      <td className="py-3 px-3 text-gray-500">
+                        {ord.items?.length || 1} items
+                      </td>
+                      <td className="py-3 px-3 uppercase text-gray-600">
+                        {ord.payment?.method || 'cod'}
+                      </td>
+                      <td className="py-3 px-3 font-bold text-gray-900">₹{ord.total}</td>
+                      <td className="py-3 px-3 text-gray-400">
+                        {new Date(ord.createdAt).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="6" className="py-10 text-center text-gray-400">
+                      No recent orders yet.
                     </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>

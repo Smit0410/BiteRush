@@ -136,9 +136,9 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
               {restaurant?.name}
             </h3>
             <div className="flex items-center gap-1 bg-cream-deep px-2 py-0.5 rounded border border-[#DCC49B] shrink-0">
-              <StarRating rating={restaurant?.avgRating || 4.2} max={1} size={14} />
+              <StarRating rating={Number(restaurant?.avgRating) || 0} max={1} size={14} />
               <span className="text-xs font-bold text-[#7E4A1B]">
-                {(restaurant?.avgRating || 4.2).toFixed(1)}
+                {(Number(restaurant?.avgRating) || 0).toFixed(1)}
               </span>
               <span className="text-[11px] text-ink-soft/70">({restaurant?.totalReviews ?? restaurant?.totalRatings ?? 0})</span>
             </div>
@@ -166,7 +166,7 @@ const RestaurantCard = ({ restaurant, isFav = false, onFavToggle }) => {
           <span className="text-gold">❖</span>
           <div className="flex items-center gap-0.5">
             <IndianRupee className="w-3 h-3 text-secondary" />
-            <span>Min ₹{restaurant?.minOrder ?? 150}</span>
+            <span>Min ₹{restaurant?.minOrder ?? 0}</span>
           </div>
           <span className="text-gold">❖</span>
           <div className="flex items-center gap-1">

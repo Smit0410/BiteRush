@@ -78,7 +78,7 @@ const CouponApply = () => {
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder="ENTER PROMO CODE"
-            className="flex-1 uppercase text-xs font-semibold px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary"
+            className="flex-1 min-w-0 uppercase text-xs font-semibold px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary"
           />
           <button
             type="submit"

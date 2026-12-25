@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   MapPin,
@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Banknote,
   Lock,
+  AlertTriangle,
 } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
 import { useAuth } from '../../hooks/useAuth';
@@ -39,9 +40,14 @@ const CheckoutPage = () => {
     discount = 0,
     total = 0,
     coupon = null,
-    clearCart = () => {},
+    resetCart = () => {},
     cartLoaded = false,
   } = cartContext;
+
+  // Minimum order check, using the server-computed subtotal in the cart.
+  const minOrder = Math.max(0, Number(restaurant?.minOrder) || 0);
+  const remainingForMinOrder = Math.max(0, Math.ceil(minOrder - subtotal));
+  const belowMinimum = items.length > 0 && minOrder > 0 && subtotal < minOrder;
 
   const [currentStep, setCurrentStep] = useState(1);
   const [addresses, setAddresses] = useState([]);
@@ -70,11 +76,14 @@ const CheckoutPage = () => {
 
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
+  // Guards against a second click placing the same order twice.
+  const submittingRef = useRef(false);
+  const orderPlacedRef = useRef(false);
 
   // Redirect to the cart only once the cart has finished loading, otherwise a
   // direct visit to /checkout would bounce back before items arrive.
   useEffect(() => {
-    if (cartLoaded && items.length === 0) {
+    if (!orderPlacedRef.current && cartLoaded && items.length === 0) {
       navigate('/cart');
     }
   }, [items, cartLoaded, navigate]);
@@ -127,12 +136,21 @@ const CheckoutPage = () => {
   };
 
   const handlePlaceOrder = async () => {
+    if (submittingRef.current) return;
     if (!selectedAddress) {
       setToast({ message: 'Please select a delivery address', type: 'error' });
       setCurrentStep(1);
       return;
     }
+    if (belowMinimum) {
+      setToast({
+        message: `Minimum order is ₹${minOrder}. Add ₹${remainingForMinOrder} more to check out.`,
+        type: 'error',
+      });
+      return;
+    }
 
+    submittingRef.current = true;
     try {
       setLoading(true);
       const orderPayload = {
@@ -152,19 +170,23 @@ const CheckoutPage = () => {
       const res = await orderService.create(orderPayload);
       const createdOrder = res?.data || res;
       const orderId = createdOrder?._id || createdOrder?.order?._id;
+      if (!orderId) throw new Error('Order was placed but no order id was returned');
 
-      if (typeof clearCart === 'function') {
-        clearCart();
+      // The server already emptied the cart, so only reset local state here.
+      orderPlacedRef.current = true;
+      if (typeof resetCart === 'function') {
+        resetCart();
       }
 
       setToast({ message: 'Order placed successfully!', type: 'success' });
-      navigate(`/order-confirmation/${orderId || 'SUCCESS'}`);
+      navigate(`/order-confirmation/${orderId}`);
     } catch (err) {
       setToast({
         message: err?.message || err?.response?.data?.message || 'Failed to place order. Try again.',
         type: 'error',
       });
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
@@ -217,6 +239,21 @@ const CheckoutPage = () => {
             })}
           </div>
         </div>
+
+        {belowMinimum && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs sm:text-sm text-amber-900 flex items-start gap-3"
+          >
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <p className="font-bold">
+                Minimum order for {restaurant?.name || 'this restaurant'} is ₹{minOrder}
+              </p>
+              <p className="mt-0.5">Add ₹{remainingForMinOrder} more to your cart before you check out.</p>
+            </div>
+          </div>
+        )}
 
         {/* Content Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -370,6 +407,13 @@ const CheckoutPage = () => {
                         setToast({ message: 'Please pick an address to continue', type: 'error' });
                         return;
                       }
+                      if (belowMinimum) {
+                        setToast({
+                          message: `Minimum order is ₹${minOrder}. Add ₹${remainingForMinOrder} more to check out.`,
+                          type: 'error',
+                        });
+                        return;
+                      }
                       setCurrentStep(2);
                     }}
                     className="bg-[#4B1416] hover:bg-[#6B1D1D] text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl shadow flex items-center gap-2"
@@ -479,17 +523,17 @@ const CheckoutPage = () => {
                   </div>
                 </div>
 
-                <div className="pt-4 flex justify-between items-center">
+                <div className="pt-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
                   <button
                     onClick={() => setCurrentStep(1)}
-                    className="text-xs font-bold text-gray-500 hover:text-gray-800 flex items-center gap-1"
+                    className="text-xs font-bold text-gray-500 hover:text-gray-800 flex items-center justify-center sm:justify-start gap-1"
                   >
                     <ArrowLeft className="w-4 h-4" /> Back to Address
                   </button>
 
                   <button
                     onClick={() => setCurrentStep(3)}
-                    className="bg-[#4B1416] hover:bg-[#6B1D1D] text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl shadow flex items-center gap-2"
+                    className="bg-[#4B1416] hover:bg-[#6B1D1D] text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl shadow flex items-center justify-center gap-2"
                   >
                     <span>Review Order</span>
                     <ArrowRight className="w-4 h-4" />
@@ -572,18 +616,18 @@ const CheckoutPage = () => {
                 </div>
 
                 {/* Actions */}
-                <div className="pt-4 flex justify-between items-center border-t">
+                <div className="pt-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t">
                   <button
                     onClick={() => setCurrentStep(2)}
-                    className="text-xs font-bold text-gray-500 hover:text-gray-800 flex items-center gap-1"
+                    className="text-xs font-bold text-gray-500 hover:text-gray-800 flex items-center justify-center sm:justify-start gap-1"
                   >
                     <ArrowLeft className="w-4 h-4" /> Back to Payment
                   </button>
 
                   <button
                     onClick={handlePlaceOrder}
-                    disabled={loading}
-                    className="bg-[#B4691F] hover:bg-[#8E4E14] text-white text-sm font-bold px-8 py-3.5 rounded-2xl shadow-lg flex items-center gap-2 transition disabled:opacity-50"
+                    disabled={loading || belowMinimum}
+                    className="bg-[#B4691F] hover:bg-[#8E4E14] text-white text-sm font-bold px-8 py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition disabled:opacity-50"
                   >
                     {loading ? (
                       <>
@@ -630,6 +674,8 @@ const CheckoutPage = () => {
                   discount={discount}
                   total={total}
                   coupon={coupon}
+                  heading=""
+                  showCheckoutBtn={false}
                 />
               </div>
             </div>

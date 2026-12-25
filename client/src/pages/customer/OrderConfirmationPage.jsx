@@ -43,7 +43,7 @@ const OrderConfirmationPage = () => {
     );
   }
 
-  const orderNum = order?.orderNumber || (id && id !== 'SUCCESS' ? id.slice(-8).toUpperCase() : 'BR-98421');
+  const orderNum = order?.orderNumber || (id && id !== 'SUCCESS' ? id.slice(-8).toUpperCase() : '—');
   const estDeliveryTime = order?.restaurant?.deliveryTime || '30 - 40 Mins';
 
   return (
@@ -52,7 +52,7 @@ const OrderConfirmationPage = () => {
         <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
       )}
 
-      <div className="max-w-xl w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-8 sm:p-10 text-center space-y-8">
+      <div className="max-w-xl w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 text-center space-y-6 sm:space-y-8">
         {/* Animated Green Checkmark */}
         <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
           <div className="absolute inset-0 rounded-full bg-green-100 animate-ping opacity-50" />
@@ -66,7 +66,7 @@ const OrderConfirmationPage = () => {
           <span className="text-xs font-bold uppercase tracking-wider text-green-700 bg-green-50 px-3 py-1 rounded-full border border-green-200">
             Payment & Order Confirmed
           </span>
-          <h1 className="text-3xl font-extrabold text-[#4B1416]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#4B1416]">
             Order Placed Successfully!
           </h1>
           <p className="text-sm text-gray-500">
@@ -78,9 +78,9 @@ const OrderConfirmationPage = () => {
         </div>
 
         {/* Estimated Time Card */}
-        <div className="bg-slate-50 rounded-2xl p-4 flex items-center justify-around border border-slate-100">
+        <div className="bg-slate-50 rounded-2xl p-4 flex flex-col sm:flex-row items-center sm:justify-around gap-4 border border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#B4691F] flex items-center justify-center">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-orange-100 text-[#B4691F] flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
             <div className="text-left">
@@ -89,15 +89,15 @@ const OrderConfirmationPage = () => {
             </div>
           </div>
 
-          <div className="h-8 w-px bg-slate-200" />
+          <div className="hidden sm:block h-8 w-px bg-slate-200" />
 
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 text-[#4B1416] flex items-center justify-center">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-100 text-[#4B1416] flex items-center justify-center">
               <Utensils className="w-5 h-5" />
             </div>
-            <div className="text-left">
+            <div className="text-left min-w-0">
               <p className="text-[11px] text-gray-400 font-semibold uppercase">Restaurant</p>
-              <p className="text-sm font-bold text-[#4B1416] truncate max-w-[120px]">
+              <p className="text-sm font-bold text-[#4B1416] truncate max-w-[160px] sm:max-w-[120px]">
                 {order?.restaurant?.name || 'Ahmedabad Kitchen'}
               </p>
             </div>

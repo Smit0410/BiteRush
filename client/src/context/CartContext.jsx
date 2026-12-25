@@ -5,7 +5,7 @@ import { useAuth } from './AuthContext';
 export const CartContext = createContext(null);
 
 export const CartProvider = ({ children }) => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(false);
   const [cartLoaded, setCartLoaded] = useState(false);
@@ -29,12 +29,16 @@ export const CartProvider = ({ children }) => {
   }, [user]);
 
   useEffect(() => {
+    // Wait until the saved session is checked. Otherwise a direct visit to
+    // /checkout sees an empty cart and redirects to /cart too early.
+    if (authLoading) return;
     if (user && user.role === 'customer') {
       fetchCart();
     } else {
       setCart(null);
+      setCartLoaded(true);
     }
-  }, [user, fetchCart]);
+  }, [user, authLoading, fetchCart]);
 
   // Derived values. These names are what the cart, checkout and restaurant
   // pages read, so they are exposed alongside the raw cart document.
@@ -117,6 +121,12 @@ export const CartProvider = ({ children }) => {
     }
   };
 
+  // Clear the local cart state only. Used after an order is placed, because the
+  // server already emptied the cart (avoids a duplicate clear request).
+  const resetCart = () => {
+    setCart((prev) => (prev ? { ...prev, items: [], restaurant: null, coupon: {}, subtotal: 0, discount: 0, total: 0 } : null));
+  };
+
   const applyCoupon = async (code) => {
     setLoading(true);
     try {
@@ -168,6 +178,7 @@ export const CartProvider = ({ children }) => {
         removeFromCart,
         removeItem: removeFromCart,
         clearCart,
+        resetCart,
         applyCoupon,
         removeCoupon,
       }}

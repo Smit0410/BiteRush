@@ -136,11 +136,14 @@ const ProfilePage = () => {
       setRedeemLoading(true);
       const res = await rewardService.redeem();
       const data = res?.data || res;
-      const code = data?.couponCode || data?.code || 'REWARD50';
+      const code = data?.couponCode || data?.code || '';
+      if (!code) throw new Error('Points were redeemed but no voucher code was returned');
       setRedeemedCoupon(code);
-      setRewardPoints((prev) => Math.max(0, prev - 100));
+      setRewardPoints((prev) =>
+        typeof data?.remainingPoints === 'number' ? data.remainingPoints : Math.max(0, prev - 100)
+      );
       setToast({
-        message: `Success! Redeemed 100 points for promo code: ${code}`,
+        message: res?.message || `Success! Your promo code is: ${code}`,
         type: 'success',
       });
       if (typeof refreshUser === 'function') refreshUser();
@@ -153,7 +156,7 @@ const ProfilePage = () => {
 
   const memberSince = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
-    : 'Nov 2024';
+    : '—';
 
   return (
     <div className="min-h-screen bg-[#FBF5E9] py-8 px-4 sm:px-6 lg:px-8">

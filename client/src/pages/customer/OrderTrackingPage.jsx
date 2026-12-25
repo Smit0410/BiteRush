@@ -18,6 +18,7 @@ import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
 import EmptyState from '../../components/common/EmptyState';
 import getImageUrl from '../../utils/imageUrl';
+import { formatDeliveryTime } from '../../utils/deliveryTime';
 
 const STATUS_MESSAGES = {
   pending: {
@@ -199,7 +200,7 @@ const OrderTrackingPage = () => {
             <div className="text-right">
               <span className="text-xs text-gray-400 font-medium block">Estimated Arrival</span>
               <span className="text-xl font-black text-[#B4691F]">
-                {order.restaurant?.deliveryTime || '30 - 40'} Mins
+                {formatDeliveryTime(order.restaurant?.deliveryTime)}
               </span>
             </div>
 
@@ -327,7 +328,7 @@ const OrderTrackingPage = () => {
             )}
             <div className="flex justify-between">
               <span>Delivery Fee</span>
-              <span>₹{order.deliveryFee ?? 40}</span>
+              <span>₹{order.deliveryFee ?? 0}</span>
             </div>
             <div className="pt-2 border-t flex justify-between text-sm sm:text-base font-extrabold text-[#4B1416]">
               <span>Total Paid</span>

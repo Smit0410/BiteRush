@@ -19,11 +19,18 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await authService.getMe();
       const userData = res?.data || res;
+      if (!userData || !userData.role) throw new Error('Invalid session response');
       setUser(userData);
     } catch (err) {
       console.error('Failed to fetch authenticated user:', err);
-      localStorage.removeItem('biterush_token');
-      setToken(null);
+      const status = err?.statusCode || err?.status;
+      // Only drop the saved session when the server says the token is invalid.
+      // A network hiccup (for example a cold backend start) keeps the token so
+      // the next page load can restore the session.
+      if (status === 401 || status === 403) {
+        localStorage.removeItem('biterush_token');
+        setToken(null);
+      }
       setUser(null);
     } finally {
       setLoading(false);
@@ -78,6 +85,7 @@ export const AuthProvider = ({ children }) => {
       value={{
         user,
         token,
+        isAuthenticated: Boolean(user),
         loading,
         login,
         register,

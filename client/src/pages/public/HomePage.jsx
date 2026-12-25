@@ -164,13 +164,13 @@ const HomePage = () => {
         <div className="absolute inset-0 bg-mandala opacity-[0.14] pointer-events-none" />
         <div className="absolute inset-x-0 bottom-0 h-px bg-gold/40" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 grid lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-20 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-12 items-center">
           <div className="space-y-6 text-center lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-[#5A1A19]/70 px-4 py-1.5 text-xs sm:text-sm font-semibold tracking-wide text-[#F2D69A]">
               <span aria-hidden>🪔</span> Ahmedabad&apos;s traditional kitchens, one app
             </span>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight">
               Ghar Ka Khana,
               <br />
               <span className="text-gold-gradient">Delivered Warm</span>
@@ -414,7 +414,7 @@ const HomePage = () => {
         <RecommendedForYouSection />
 
         {/* How it works */}
-        <section className="relative overflow-hidden rounded-xl border border-[#E4CFA6] bg-cream-card p-8 sm:p-12 shadow-temple">
+        <section className="relative overflow-hidden rounded-xl border border-[#E4CFA6] bg-cream-card p-6 sm:p-12 shadow-temple">
           <div className="absolute inset-0 bg-weave opacity-60 pointer-events-none" />
           <div className="relative text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-2xl sm:text-3xl text-primary">How BiteRush Works</h2>
@@ -446,7 +446,7 @@ const HomePage = () => {
         </section>
 
         {/* Food For Everyone */}
-        <section className="relative overflow-hidden rounded-xl bg-primary text-[#FBF1E4] p-8 sm:p-12 shadow-xl">
+        <section className="relative overflow-hidden rounded-xl bg-primary text-[#FBF1E4] p-6 sm:p-12 shadow-xl">
           <div className="absolute inset-0 bg-mandala opacity-[0.12] pointer-events-none" />
           <div className="absolute inset-x-0 top-0 h-px bg-gold/40" />
           <div className="relative max-w-2xl space-y-4">

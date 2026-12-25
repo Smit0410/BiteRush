@@ -382,11 +382,11 @@ const RewardsPage = () => {
               </div>
 
               {/* Weekly timeline */}
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
                 {(streak?.cycleWeeks || []).map((week) => (
                   <div
                     key={week.week}
-                    className={`rounded-2xl border p-3 text-center ${
+                    className={`rounded-2xl border p-2.5 sm:p-3 text-center ${
                       week.completed
                         ? 'border-[#B4691F] bg-amber-50'
                         : week.isCurrent
@@ -415,8 +415,8 @@ const RewardsPage = () => {
                   Last 8 weeks
                 </p>
                 <div className="flex items-end gap-1.5">
-                  {(streak?.recentWeeks || []).map((week) => (
-                    <div key={week.key} className="flex-1 group relative">
+                  {(streak?.recentWeeks || []).map((week, idx, weeks) => (
+                    <div key={week.key} className="flex-1 group relative min-w-0">
                       <div
                         className={`h-9 rounded-md border ${
                           week.completed
@@ -427,7 +427,15 @@ const RewardsPage = () => {
                         }`}
                       />
                       <p className="mt-1 text-[9px] text-center text-gray-400 truncate">{week.label}</p>
-                      <span className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-[#4B1416] px-1.5 py-0.5 text-[9px] text-white opacity-0 group-hover:opacity-100 transition">
+                      <span
+                        className={`pointer-events-none absolute -top-7 hidden group-hover:block whitespace-nowrap rounded bg-[#4B1416] px-1.5 py-0.5 text-[9px] text-white ${
+                          idx === 0
+                            ? 'left-0'
+                            : idx === weeks.length - 1
+                            ? 'right-0'
+                            : 'left-1/2 -translate-x-1/2'
+                        }`}
+                      >
                         {week.orders} qualifying order{week.orders === 1 ? '' : 's'}
                       </span>
                     </div>
@@ -691,16 +699,16 @@ const RewardsPage = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-3 text-center">
+                <div className="rounded-xl bg-slate-50 border border-slate-100 p-2 sm:p-3">
                   <p className="text-lg font-bold text-[#4B1416]">{referral?.totalReferrals || 0}</p>
                   <p className="text-[10px] uppercase font-bold text-gray-400">Invited</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                <div className="rounded-xl bg-slate-50 border border-slate-100 p-2 sm:p-3">
                   <p className="text-lg font-bold text-green-700">{referral?.completedReferrals || 0}</p>
                   <p className="text-[10px] uppercase font-bold text-gray-400">Rewarded</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                <div className="rounded-xl bg-slate-50 border border-slate-100 p-2 sm:p-3">
                   <p className="text-lg font-bold text-[#B4691F]">{money(referral?.totalEarned || 0)}</p>
                   <p className="text-[10px] uppercase font-bold text-gray-400">Earned</p>
                 </div>

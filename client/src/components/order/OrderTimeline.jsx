@@ -57,7 +57,15 @@ const OrderTimeline = ({ currentStatus, statusHistory, order }) => {
   }
 
   const currentIndex = steps.findIndex((s) => s.key === resolvedStatus);
-  const activeIdx = currentIndex >= 0 ? currentIndex : 0;
+  // Preserve the original progression for every status. Only 'delivered' is
+  // treated as fully completed so all seven circles show a checkmark instead
+  // of a pulsing clock on the last step.
+  const activeIdx =
+    currentIndex >= 0
+      ? resolvedStatus === 'delivered'
+        ? steps.length
+        : currentIndex
+      : 0;
 
   const getStepTime = (stepKey) => {
     const record = history.find((h) => normalizeStatus(h.status) === stepKey);
@@ -73,7 +81,7 @@ const OrderTimeline = ({ currentStatus, statusHistory, order }) => {
         <div className="absolute top-5 left-6 right-6 h-1 bg-gray-200 -z-0">
           <div
             className="h-full bg-secondary transition-all duration-500"
-            style={{ width: `${(activeIdx / (steps.length - 1)) * 100}%` }}
+            style={{ width: `${Math.min(100, (activeIdx / (steps.length - 1)) * 100)}%` }}
           />
         </div>
 

@@ -6,6 +6,30 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 
+const MAX_QTY = 99;
+
+const EMPTY_COUPON = { code: null, discountType: null, discountValue: 0, maxDiscount: null };
+
+// Return the same restaurant fields as GET /cart so the client can always read
+// the restaurant name, delivery fee and minimum order after a change.
+const populateRestaurant = async (cart) => {
+  await cart.populate('restaurant', 'name logo deliveryFee minOrder');
+  return cart;
+};
+
+// Quantity must be a whole number between 1 and MAX_QTY.
+const parseQty = (value, { allowZero = false } = {}) => {
+  const qty = Number(value);
+  if (!Number.isInteger(qty)) throw new ApiError(400, 'Quantity must be a whole number');
+  if (qty < 0) throw new ApiError(400, 'Quantity cannot be negative');
+  if (qty === 0) {
+    if (allowZero) return 0;
+    throw new ApiError(400, 'Quantity must be at least 1');
+  }
+  if (qty > MAX_QTY) throw new ApiError(400, `You can order up to ${MAX_QTY} of one item`);
+  return qty;
+};
+
 const calculateTotals = (cart) => {
   cart.subtotal = cart.items.reduce((sum, item) => sum + item.price * item.qty, 0);
 
@@ -46,12 +70,13 @@ const getCart = asyncHandler(async (req, res) => {
 
 // @desc    Add to cart
 const addToCart = asyncHandler(async (req, res) => {
-  const { dishId, qty = 1 } = req.body;
+  const { dishId } = req.body;
+  const qty = parseQty(req.body.qty === undefined ? 1 : req.body.qty);
 
   const dish = await Dish.findById(dishId).populate('restaurant');
   if (!dish) throw new ApiError(404, 'Dish not found');
   if (!dish.isAvailable) throw new ApiError(400, 'Dish is currently unavailable');
-  if (!dish.restaurant.isActive || !dish.restaurant.isApproved) {
+  if (!dish.restaurant || !dish.restaurant.isActive || !dish.restaurant.isApproved) {
     throw new ApiError(400, 'Restaurant is not accepting orders');
   }
 
@@ -69,11 +94,17 @@ const addToCart = asyncHandler(async (req, res) => {
   }
 
   cart.restaurant = dish.restaurant._id;
-  cart.deliveryFee = dish.restaurant.deliveryFee || 30;
+  cart.deliveryFee = Number.isFinite(Number(dish.restaurant.deliveryFee))
+    ? Number(dish.restaurant.deliveryFee)
+    : 30;
 
-  const existingItem = cart.items.find((i) => i.dish.toString() === dishId);
+  const existingItem = cart.items.find((i) => i.dish.toString() === String(dishId));
   if (existingItem) {
-    existingItem.qty += qty;
+    const nextQty = existingItem.qty + qty;
+    if (nextQty > MAX_QTY) throw new ApiError(400, `You can order up to ${MAX_QTY} of one item`);
+    existingItem.qty = nextQty;
+    existingItem.price = dish.discountedPrice || dish.price;
+    existingItem.name = dish.name;
     if (!existingItem.image && dish.image) existingItem.image = dish.image;
   } else {
     cart.items.push({
@@ -87,31 +118,46 @@ const addToCart = asyncHandler(async (req, res) => {
 
   calculateTotals(cart);
   await cart.save();
+  await populateRestaurant(cart);
 
   res.json(new ApiResponse(200, cart, 'Item added to cart'));
 });
 
 // @desc    Update cart item quantity
 const updateCartItem = asyncHandler(async (req, res) => {
-  const { dishId, qty } = req.body;
+  const { dishId } = req.body;
+  const qty = parseQty(req.body.qty, { allowZero: true });
+
   const cart = await Cart.findOne({ user: req.user._id });
   if (!cart) throw new ApiError(404, 'Cart not found');
 
-  const item = cart.items.find((i) => i.dish.toString() === dishId);
+  const item = cart.items.find((i) => i.dish.toString() === String(dishId));
   if (!item) throw new ApiError(404, 'Item not found in cart');
 
+  // Re-check the live dish so a blocked/unavailable item cannot be ordered
+  // through a quantity update.
+  const dish = await Dish.findById(item.dish).select('name price discountedPrice isAvailable image');
+  if (!dish) throw new ApiError(404, 'Dish not found');
+  if (qty > 0 && !dish.isAvailable) {
+    throw new ApiError(400, 'Dish is currently unavailable');
+  }
+
   if (qty <= 0) {
-    cart.items = cart.items.filter((i) => i.dish.toString() !== dishId);
+    cart.items = cart.items.filter((i) => i.dish.toString() !== String(dishId));
     if (cart.items.length === 0) {
       cart.restaurant = null;
-      cart.coupon = { code: null, discountType: null, discountValue: 0, maxDiscount: null };
+      cart.coupon = { ...EMPTY_COUPON };
     }
   } else {
     item.qty = qty;
+    item.price = dish.discountedPrice || dish.price;
+    item.name = dish.name;
+    if (dish.image) item.image = dish.image;
   }
 
   calculateTotals(cart);
   await cart.save();
+  await populateRestaurant(cart);
   res.json(new ApiResponse(200, cart, 'Cart updated'));
 });
 
@@ -120,14 +166,15 @@ const removeFromCart = asyncHandler(async (req, res) => {
   const cart = await Cart.findOne({ user: req.user._id });
   if (!cart) throw new ApiError(404, 'Cart not found');
 
-  cart.items = cart.items.filter((i) => i.dish.toString() !== req.params.dishId);
+  cart.items = cart.items.filter((i) => i.dish.toString() !== String(req.params.dishId));
   if (cart.items.length === 0) {
     cart.restaurant = null;
-    cart.coupon = { code: null, discountType: null, discountValue: 0, maxDiscount: null };
+    cart.coupon = { ...EMPTY_COUPON };
   }
 
   calculateTotals(cart);
   await cart.save();
+  await populateRestaurant(cart);
   res.json(new ApiResponse(200, cart, 'Item removed'));
 });
 
@@ -137,7 +184,7 @@ const clearCart = asyncHandler(async (req, res) => {
   if (cart) {
     cart.items = [];
     cart.restaurant = null;
-    cart.coupon = { code: null, discountType: null, discountValue: 0, maxDiscount: null };
+    cart.coupon = { ...EMPTY_COUPON };
     calculateTotals(cart);
     await cart.save();
   }
@@ -146,11 +193,13 @@ const clearCart = asyncHandler(async (req, res) => {
 
 // @desc    Apply coupon
 const applyCoupon = asyncHandler(async (req, res) => {
-  const { code } = req.body;
+  const rawCode = typeof req.body.code === 'string' ? req.body.code.trim() : '';
+  if (!rawCode) throw new ApiError(400, 'Please enter a coupon code');
+
   const cart = await Cart.findOne({ user: req.user._id });
   if (!cart || cart.items.length === 0) throw new ApiError(400, 'Cart is empty');
 
-  const coupon = await Coupon.findOne({ code: code.toUpperCase(), isActive: true });
+  const coupon = await Coupon.findOne({ code: rawCode.toUpperCase(), isActive: true });
   if (!coupon) throw new ApiError(404, 'Invalid coupon code');
   if (new Date() > coupon.expiryDate) throw new ApiError(400, 'Coupon has expired');
   if (cart.subtotal < coupon.minOrderAmount) {
@@ -162,6 +211,13 @@ const applyCoupon = asyncHandler(async (req, res) => {
   if (coupon.usedBy.includes(req.user._id)) {
     throw new ApiError(400, 'You have already used this coupon');
   }
+  if (
+    coupon.applicableRestaurants?.length &&
+    (!cart.restaurant ||
+      !coupon.applicableRestaurants.some((id) => String(id) === String(cart.restaurant)))
+  ) {
+    throw new ApiError(400, 'This coupon is not valid for this restaurant');
+  }
 
   cart.coupon = {
     code: coupon.code,
@@ -172,6 +228,7 @@ const applyCoupon = asyncHandler(async (req, res) => {
 
   calculateTotals(cart);
   await cart.save();
+  await populateRestaurant(cart);
   res.json(new ApiResponse(200, cart, `Coupon applied! You save ₹${cart.discount}`));
 });
 
@@ -180,9 +237,10 @@ const removeCoupon = asyncHandler(async (req, res) => {
   const cart = await Cart.findOne({ user: req.user._id });
   if (!cart) throw new ApiError(404, 'Cart not found');
 
-  cart.coupon = { code: null, discountType: null, discountValue: 0, maxDiscount: null };
+  cart.coupon = { ...EMPTY_COUPON };
   calculateTotals(cart);
   await cart.save();
+  await populateRestaurant(cart);
   res.json(new ApiResponse(200, cart, 'Coupon removed'));
 });
 

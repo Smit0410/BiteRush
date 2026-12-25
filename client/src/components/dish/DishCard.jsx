@@ -23,7 +23,8 @@ const DishCard = ({ dish, onConflict }) => {
         onConflict(result.message);
       }
     } catch (err) {
-      console.error('Error adding to cart:', err);
+      if (onConflict) onConflict(err?.message || 'Could not add this dish to your cart');
+      else console.error('Error adding to cart:', err);
     } finally {
       setLoading(false);
     }

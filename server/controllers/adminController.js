@@ -6,6 +6,7 @@ const Donation = require('../models/Donation');
 const DeliveryPartner = require('../models/DeliveryPartner');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiResponse = require('../utils/ApiResponse');
+const { buildOrderFulfillment } = require('../utils/analyticsHelpers');
 
 // @desc    Get Admin Dashboard Statistics
 // @route   GET /api/admin/dashboard
@@ -25,6 +26,8 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     deliveredRevenueData,
     totalDonations,
     approvedDeliveryPartners,
+    orderStatusRows,
+    topRestaurantRows,
   ] = await Promise.all([
     User.countDocuments(),
     User.countDocuments({ role: 'customer' }),
@@ -46,10 +49,46 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     ]),
     Donation.countDocuments(),
     DeliveryPartner.countDocuments({ isApproved: true }),
+    Order.aggregate([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+    Order.aggregate([
+      {
+        $group: {
+          _id: '$restaurant',
+          orders: { $sum: 1 },
+          revenue: { $sum: '$total' },
+        },
+      },
+      { $sort: { orders: -1, revenue: -1 } },
+      { $limit: 5 },
+    ]),
   ]);
 
   const totalRevenue =
     deliveredRevenueData.length > 0 ? deliveredRevenueData[0].totalRevenue : 0;
+
+  const statusCounts = Object.fromEntries(
+    (orderStatusRows || []).map((row) => [row._id, row.count])
+  );
+  const orderStatusBreakdown = buildOrderFulfillment(statusCounts);
+
+  const topRestaurantIds = (topRestaurantRows || [])
+    .map((row) => row._id)
+    .filter(Boolean);
+  const topRestaurantDocs = topRestaurantIds.length
+    ? await Restaurant.find({ _id: { $in: topRestaurantIds } }).select('name address.area')
+    : [];
+  const restaurantById = new Map(topRestaurantDocs.map((restaurant) => [String(restaurant._id), restaurant]));
+  const topRestaurants = (topRestaurantRows || []).map((row) => {
+    const restaurant = restaurantById.get(String(row._id));
+    return {
+      name: restaurant?.name || 'Unknown restaurant',
+      area: restaurant?.address?.area || '',
+      orders: row.orders || 0,
+      revenue: row.revenue || 0,
+    };
+  });
 
   const stats = {
     users: {
@@ -89,6 +128,8 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     activeOrders,
     totalRevenue,
     totalDonations,
+    orderStatusBreakdown,
+    topRestaurants,
   };
 
   res.json(new ApiResponse(200, stats));

@@ -36,6 +36,10 @@ report/sample-data.json
 server/uploads/*
 !server/uploads/.gitkeep
 
+# Private verification documents and database backups
+server/private_uploads/
+server/backups/
+
 # Keep demo images in Git
 !server/uploads/demo/
 !server/uploads/demo/**

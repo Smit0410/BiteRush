@@ -7,6 +7,7 @@ import CartSummary from '../../components/cart/CartSummary';
 import CouponApply from '../../components/cart/CouponApply';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import EmptyState from '../../components/common/EmptyState';
+import Spinner from '../../components/common/Spinner';
 import Toast from '../../components/common/Toast';
 
 const CartPage = () => {
@@ -26,6 +27,7 @@ const CartPage = () => {
     clearCart = () => {},
     applyCoupon = () => {},
     removeCoupon = () => {},
+    cartLoaded = false,
   } = cartContext;
 
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
@@ -41,6 +43,16 @@ const CartPage = () => {
       setConfirmClearOpen(false);
     }
   };
+
+  // Wait for the saved cart to load before showing the empty state, so a page
+  // refresh does not flash "Your Cart is Empty" for a customer with items.
+  if (!cartLoaded) {
+    return (
+      <div className="min-h-screen bg-[#FBF5E9] flex items-center justify-center">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
 
   if (!items || items.length === 0) {
     return (

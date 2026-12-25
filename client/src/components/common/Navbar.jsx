@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, ShoppingCart, Bell, User, ChevronDown, LogOut, LayoutDashboard, Settings, Gift } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
@@ -10,11 +10,18 @@ const Navbar = () => {
   const { user, logout } = useAuth();
   const { cartCount } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const avatarUrl = getImageUrl(user?.avatar);
+
+  // Close the mobile drawer after any route change.
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setUserDropdownOpen(false);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -56,13 +63,13 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-cream-card/95 backdrop-blur-md border-b border-[#E4CFA6]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
           {/* Logo & Brand */}
-          <div className="flex items-center gap-8">
-            <Link to="/" className="group flex items-baseline gap-1.5">
-              <span className="font-display text-[26px] leading-none tracking-wide text-primary">BiteRush</span>
-              <span className="text-gold text-lg leading-none">❖</span>
+          <div className="flex items-center gap-8 min-w-0">
+            <Link to="/" className="group flex shrink-0 items-baseline gap-1 sm:gap-1.5">
+              <span className="font-display text-[22px] sm:text-[26px] leading-none tracking-wide text-primary">BiteRush</span>
+              <span className="text-gold text-base sm:text-lg leading-none">❖</span>
             </Link>
 
             {/* Desktop Navigation */}
@@ -113,7 +120,7 @@ const Navbar = () => {
           </div>
 
           {/* Right section: Search, Cart, Notifications, User Menu */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <div className="hidden md:block w-52 lg:w-64">
               <SearchBar placeholder="Search food..." className="!py-2 !px-3 text-xs" />
             </div>
@@ -122,7 +129,7 @@ const Navbar = () => {
             {(!user || user.role === 'customer') && (
               <Link
                 to="/cart"
-                className="relative p-2.5 rounded-full text-primary border border-[#E4CFA6] hover:border-gold hover:bg-cream transition-colors"
+                className="relative p-2 sm:p-2.5 rounded-full text-primary border border-[#E4CFA6] hover:border-gold hover:bg-cream transition-colors"
                 aria-label="Shopping Cart"
               >
                 <ShoppingCart className="w-5 h-5" />
@@ -139,10 +146,12 @@ const Navbar = () => {
               <div className="relative" ref={dropdownRef}>
                 <button
                   type="button"
+                  aria-label="Account menu"
+                  aria-expanded={userDropdownOpen}
                   onClick={() => setUserDropdownOpen((prev) => !prev)}
-                  className="flex items-center gap-2 p-1.5 pl-2.5 rounded-full border border-[#E4CFA6] hover:border-gold transition-colors bg-cream-card"
+                  className="flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 sm:pl-2.5 rounded-full border border-[#E4CFA6] hover:border-gold transition-colors bg-cream-card"
                 >
-                  <div className="w-8 h-8 rounded-full bg-primary text-[#F7E7C8] font-bold flex items-center justify-center text-sm">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary text-[#F7E7C8] font-bold flex items-center justify-center text-xs sm:text-sm">
                     {avatarUrl ? (
                       <img src={avatarUrl} alt={user.name} className="w-full h-full rounded-full object-cover" />
                     ) : (
@@ -152,7 +161,7 @@ const Navbar = () => {
                   <span className="hidden sm:inline-block text-sm font-medium text-ink max-w-[100px] truncate">
                     {user.name}
                   </span>
-                  <ChevronDown className="w-4 h-4 text-ink-soft" />
+                  <ChevronDown className="hidden sm:block w-4 h-4 text-ink-soft" />
                 </button>
 
                 {userDropdownOpen && (
@@ -217,7 +226,8 @@ const Navbar = () => {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              // On phones both actions live in the mobile drawer to keep the top bar uncramped.
+              <div className="hidden sm:flex items-center gap-2">
                 <Link
                   to="/login"
                   className="px-4 py-2 text-sm font-semibold text-primary hover:text-secondary transition-colors"
@@ -237,8 +247,9 @@ const Navbar = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="lg:hidden p-2 rounded-lg text-primary border border-[#E4CFA6] hover:bg-cream transition-colors"
+              className="lg:hidden p-1.5 sm:p-2 rounded-lg text-primary border border-[#E4CFA6] hover:bg-cream transition-colors"
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -248,7 +259,7 @@ const Navbar = () => {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-cream-card border-b border-[#E4CFA6] px-4 pt-2 pb-6 space-y-3 shadow-lg">
+        <div className="lg:hidden bg-cream-card border-b border-[#E4CFA6] px-4 pt-2 pb-6 space-y-3 shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto">
           <div className="pb-2">
             <SearchBar placeholder="Search food..." onSearch={() => setMobileMenuOpen(false)} />
           </div>
@@ -276,6 +287,43 @@ const Navbar = () => {
               </NavLink>
             ))}
           </div>
+
+          {user && (
+            <div className="pt-3 border-t border-[#E9D9B8] flex flex-col space-y-1">
+              {[
+                { to: getDashboardPath(), label: 'Dashboard' },
+                ...(user.role === 'customer'
+                  ? [
+                      { to: '/my-orders', label: 'My Orders' },
+                      { to: '/profile', label: 'Profile' },
+                    ]
+                  : []),
+              ].map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                      isActive ? 'bg-primary text-[#F7E7C8]' : 'text-ink hover:bg-cream'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleLogout();
+                }}
+                className="px-4 py-2.5 rounded-lg text-sm font-semibold text-red-700 text-left hover:bg-red-50 transition-colors"
+              >
+                Sign Out
+              </button>
+            </div>
+          )}
 
           {!user && (
             <div className="pt-4 border-t border-[#E9D9B8] flex gap-2">

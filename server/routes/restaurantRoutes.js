@@ -39,11 +39,11 @@ router.put('/:id/reject', protect, restrictTo('admin'), rejectRestaurant);
 router.delete('/:id', protect, restrictTo('admin'), deleteRestaurant);
 
 // Restaurant management
-router.put('/:id/toggle-active', protect, toggleRestaurantActive);
-router.get('/:id/analytics', protect, getRestaurantAnalytics);
+router.put('/:id/toggle-active', protect, restrictTo('restaurant_owner', 'admin'), toggleRestaurantActive);
+router.get('/:id/analytics', protect, restrictTo('restaurant_owner', 'admin'), getRestaurantAnalytics);
 
 // General ID routes
 router.get('/:id', optionalAuth, getRestaurantById);
-router.put('/:id', protect, updateRestaurant);
+router.put('/:id', protect, restrictTo('restaurant_owner', 'admin'), updateRestaurant);
 
 module.exports = router;

@@ -9,7 +9,8 @@
     "seed": "node seeders/seed.js",
     "seed:demo": "node seeders/seedDemo.js",
     "fetch:images": "node seeders/fetch-demo-images.js",
-    "test:demo": "node test_demo.js"
+    "test:demo": "node test_demo.js",
+    "migrate:verification": "node scripts/migrateDeliveryVerification.js"
   },
   "dependencies": {
     "express": "^4.18.2",

@@ -28,8 +28,12 @@ api.interceptors.response.use(
   (response) => response.data,
   (error) => {
     const status = error.response?.status;
+    const requestUrl = error.config?.url || '';
+    const isAuthAttempt = requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
 
-    if (status === 401) {
+    // An expired or invalid session sends the user back to the login page.
+    // A failed login attempt itself stays on the page and shows the message.
+    if (status === 401 && !isAuthAttempt) {
       localStorage.removeItem('biterush_token');
       if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
         window.location.href = '/login';

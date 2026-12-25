@@ -46,10 +46,18 @@ const errorHandler = (err, req, res, next) => {
 
   const statusCode = error.statusCode || 500;
 
+  // Unexpected server errors keep their details in the server log only; the
+  // client gets a generic message instead of a stack trace or database text.
+  const isUnexpected = statusCode >= 500 && !error.isOperational;
+  const message =
+    isUnexpected && process.env.NODE_ENV !== 'development'
+      ? 'Internal Server Error'
+      : error.message || 'Internal Server Error';
+
   res.status(statusCode).json({
     success: false,
     statusCode,
-    message: error.message || 'Internal Server Error',
+    message,
     errors: error.errors || [],
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });

@@ -5,6 +5,10 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const sendNotification = require('../utils/sendNotification');
+const {
+  canAccessNonAvailableDonation,
+  serializeDonationForViewer,
+} = require('../utils/donationPrivacy');
 
 // @desc    Create donation
 // @route   POST /api/donations
@@ -48,15 +52,20 @@ const createDonation = asyncHandler(async (req, res) => {
     images = Array.isArray(req.body.images) ? req.body.images : [req.body.images];
   }
 
-  // Trusted roles (or default approval) get 'available', otherwise 'available'
-  const isTrusted = req.user.role === 'admin' || req.user.role === 'restaurant_owner';
-  const status = req.body.status || (isTrusted ? 'available' : 'available');
+  const parsedQuantity = Number(quantity);
+  if (!Number.isFinite(parsedQuantity) || parsedQuantity < 1) {
+    throw new ApiError(400, 'Quantity must be a number of at least 1');
+  }
+
+  // New donations always start as 'available'. The status is owned by the
+  // claim/complete flow and can never be set by the client on create.
+  const status = 'available';
 
   const donation = await Donation.create({
     donor: req.user._id,
     foodName,
     description: description || '',
-    quantity: Number(quantity),
+    quantity: parsedQuantity,
     unit: unit || 'plates',
     foodType: foodType || 'veg',
     pickupAddress: parsedAddress || {
@@ -85,9 +94,15 @@ const getAllDonations = asyncHandler(async (req, res) => {
   const skip = (page - 1) * limit;
   const { status, foodType, search } = req.query;
 
+  const isAdmin = req.user?.role === 'admin';
   const filter = {};
-  if (status && status !== 'all') {
-    filter.status = status;
+  if (isAdmin) {
+    if (status && status !== 'all') {
+      filter.status = status;
+    }
+  } else {
+    // Public listings only show donations that are still available.
+    filter.status = 'available';
   }
   if (foodType && foodType !== 'all') {
     filter.foodType = foodType;
@@ -101,16 +116,19 @@ const getAllDonations = asyncHandler(async (req, res) => {
   }
 
   const total = await Donation.countDocuments(filter);
-  const donations = await Donation.find(filter)
+  const donationsQuery = Donation.find(filter)
     .skip(skip)
     .limit(limit)
     .sort({ createdAt: -1 })
-    .populate('donor', 'name email phone avatar')
-    .populate('claimedBy', 'name phone');
+    .populate('donor', isAdmin ? 'name email phone avatar' : 'name avatar');
+  if (isAdmin) {
+    donationsQuery.populate('claimedBy', 'name phone email');
+  }
+  const donations = await donationsQuery;
 
   res.json(
     new ApiResponse(200, {
-      donations,
+      donations: donations.map((donation) => serializeDonationForViewer(donation, req.user)),
       total,
       page,
       pages: Math.ceil(total / limit),
@@ -136,7 +154,7 @@ const getMyDonations = asyncHandler(async (req, res) => {
 
   res.json(
     new ApiResponse(200, {
-      donations,
+      donations: donations.map((donation) => serializeDonationForViewer(donation, req.user)),
       total,
       page,
       pages: Math.ceil(total / limit),
@@ -156,7 +174,12 @@ const getDonationById = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Donation not found');
   }
 
-  res.json(new ApiResponse(200, donation));
+  // Do not reveal claimed/completed donations to public callers.
+  if (donation.status !== 'available' && !canAccessNonAvailableDonation(donation, req.user)) {
+    throw new ApiError(404, 'Donation not found');
+  }
+
+  res.json(new ApiResponse(200, serializeDonationForViewer(donation, req.user)));
 });
 
 // @desc    Update donation
@@ -175,26 +198,73 @@ const updateDonation = asyncHandler(async (req, res) => {
     throw new ApiError(403, 'Not authorized to update this donation');
   }
 
-  if (req.file) {
-    req.body.images = [`/uploads/${req.file.filename}`];
+  // A donor can only edit a donation while it is still available.
+  if (!isAdmin && donation.status !== 'available') {
+    throw new ApiError(400, 'This donation can no longer be edited');
   }
 
-  if (typeof req.body.pickupAddress === 'string') {
+  // Whitelist editable fields so donor, claimedBy, rewardIssued and timestamps
+  // can never be written through a generic body update.
+  const updates = {};
+  const editable = [
+    'foodName',
+    'description',
+    'quantity',
+    'unit',
+    'foodType',
+    'pickupAddress',
+    'availableFrom',
+    'availableTill',
+    'contactName',
+    'contactPhone',
+    'images',
+  ];
+  editable.forEach((field) => {
+    if (req.body[field] !== undefined) updates[field] = req.body[field];
+  });
+
+  if (updates.quantity !== undefined) {
+    const parsedQuantity = Number(updates.quantity);
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity < 1) {
+      throw new ApiError(400, 'Quantity must be a number of at least 1');
+    }
+    updates.quantity = parsedQuantity;
+  }
+
+  if (typeof updates.pickupAddress === 'string') {
     try {
-      req.body.pickupAddress = JSON.parse(req.body.pickupAddress);
+      updates.pickupAddress = JSON.parse(updates.pickupAddress);
     } catch (e) {
-      // Keep existing or leave as is
+      // Leave as is; validation will reject an invalid address object.
     }
   }
 
-  donation = await Donation.findByIdAndUpdate(req.params.id, req.body, {
+  if (req.file) {
+    updates.images = [`/uploads/${req.file.filename}`];
+  }
+
+  if (isAdmin && req.body.status !== undefined) {
+    const allowedStatuses = ['available', 'claimed', 'completed', 'expired'];
+    if (!allowedStatuses.includes(req.body.status)) {
+      throw new ApiError(400, 'Invalid donation status');
+    }
+    updates.status = req.body.status;
+  }
+
+  donation = await Donation.findByIdAndUpdate(req.params.id, updates, {
     new: true,
     runValidators: true,
   })
-    .populate('donor', 'name email phone')
-    .populate('claimedBy', 'name phone');
+    .populate('donor', 'name email phone avatar')
+    .populate('claimedBy', 'name phone email');
 
-  res.json(new ApiResponse(200, donation, 'Donation updated successfully'));
+  res.json(
+    new ApiResponse(
+      200,
+      serializeDonationForViewer(donation, req.user),
+      'Donation updated successfully'
+    )
+  );
 });
 
 // @desc    Delete donation
@@ -225,6 +295,17 @@ const deleteDonation = asyncHandler(async (req, res) => {
 const claimDonation = asyncHandler(async (req, res) => {
   const now = new Date();
 
+  const existing = await Donation.findById(req.params.id).select('donor status');
+  if (!existing) {
+    throw new ApiError(404, 'Donation not found');
+  }
+  if (String(existing.donor) === String(req.user._id)) {
+    throw new ApiError(400, 'You cannot claim your own donation');
+  }
+  if (existing.status !== 'available') {
+    throw new ApiError(400, 'Already claimed or not available');
+  }
+
   // Atomically update donation from 'available' to 'claimed'
   const donation = await Donation.findOneAndUpdate(
     { _id: req.params.id, status: 'available' },
@@ -234,7 +315,7 @@ const claimDonation = asyncHandler(async (req, res) => {
       claimedAt: now,
     },
     { new: true }
-  ).populate('donor', 'name email phone');
+  ).populate('donor', 'name avatar');
 
   if (!donation) {
     throw new ApiError(400, 'Already claimed or not available');
@@ -256,7 +337,13 @@ const claimDonation = asyncHandler(async (req, res) => {
     data: { donationId: donation._id, claimId: claim._id },
   });
 
-  res.json(new ApiResponse(200, { donation, claim }, 'Donation claimed successfully'));
+  res.json(
+    new ApiResponse(
+      200,
+      { donation: serializeDonationForViewer(donation, req.user), claim },
+      'Donation claimed successfully'
+    )
+  );
 });
 
 // @desc    Complete donation
@@ -273,6 +360,10 @@ const completeDonation = asyncHandler(async (req, res) => {
 
   if (!isDonor && !isAdmin) {
     throw new ApiError(403, 'Not authorized to complete this donation');
+  }
+
+  if (donation.status === 'completed') {
+    return res.json(new ApiResponse(200, donation, 'Donation is already completed'));
   }
 
   donation.status = 'completed';
@@ -302,19 +393,25 @@ const completeDonation = asyncHandler(async (req, res) => {
 // @route   GET /api/donations/stats
 // @access  Public
 const getDonationStats = asyncHandler(async (req, res) => {
-  const [total, available, claimed, completed] = await Promise.all([
+  const [total, available, claimed, completed, meals] = await Promise.all([
     Donation.countDocuments(),
     Donation.countDocuments({ status: 'available' }),
     Donation.countDocuments({ status: 'claimed' }),
     Donation.countDocuments({ status: 'completed' }),
+    Donation.aggregate([
+      { $match: { unit: 'plates', status: { $in: ['claimed', 'completed'] } } },
+      { $group: { _id: null, meals: { $sum: '$quantity' } } },
+    ]),
   ]);
 
   res.json(
     new ApiResponse(200, {
       total,
+      totalDonations: total,
       available,
       claimed,
       completed,
+      mealsShared: meals[0]?.meals || 0,
     })
   );
 });

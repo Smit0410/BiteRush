@@ -12,7 +12,7 @@ import PublicRoute from './routes/PublicRoute';
 // Layouts
 import MainLayout from './layouts/MainLayout';
 import AuthLayout from './layouts/AuthLayout';
-import AdminLayout from './layouts/AdminLayout';
+import AdminLayout from './layouts/AdminLayout';  
 import RestaurantLayout from './layouts/RestaurantLayout';
 import DeliveryLayout from './layouts/DeliveryLayout';
 
